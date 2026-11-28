@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deck Proof</title>
+    <link rel="stylesheet" href="/src/ui/theme.css" />
+    <link rel="stylesheet" href="/src/ui/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><span class="mark">DECK PROOF</span><span class="sub">Custom skateboard artwork check and 3D proof</span></div>
+      <div class="top-actions">
+        <button id="download-proof" class="ghost" disabled>Download proof</button>
+        <button id="order-open" class="primary" disabled>Submit order</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="panel controls">
+        <section>
+          <h2><span>01</span> Artwork</h2>
+          <label id="dropzone" class="dropzone">
+            <input id="file" type="file" accept=".jpg,.jpeg,.png,.tif,.tiff,.svg,.webp,.ai,.eps,.pdf" hidden />
+            <strong>Drop bottom artwork here</strong>
+            <span>or click to choose. TIFF, JPEG, PNG or SVG. 300 dpi, CMYK, built on the deck's template.</span>
+          </label>
+          <div class="samples">
+            <span>Or try:</span>
+            <button data-sample="good">Print-ready art</button>
+            <button data-sample="logo">2-colour logo</button>
+            <button data-sample="problem">Art with problems</button>
+          </div>
+          <div id="file-info" class="file-info" hidden></div>
+          <div class="row" id="art-tools" hidden>
+            <button id="rotate" class="ghost small">Rotate 90°</button>
+            <label class="inline">Fit
+              <select id="fit">
+                <option value="cover">Fill deck</option>
+                <option value="contain">Show whole image</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section>
+          <h2><span>02</span> Deck</h2>
+          <div id="families" class="chips"></div>
+          <div id="shapes" class="shapes"></div>
+          <div class="row">
+            <label class="field">Concave <select id="concave"></select></label>
+            <label class="field">Plies <select id="plies"></select></label>
+          </div>
+          <div id="shape-spec" class="spec"></div>
+        </section>
+
+        <section>
+          <h2><span>03</span> Print</h2>
+          <label class="field">Colours
+            <select id="colorMode">
+              <option value="auto">Recommended for my art</option>
+              <option value="spot">Spot colours (Pantone)</option>
+              <option value="process">CMYK process</option>
+            </select>
+          </label>
+          <label class="field">Finish <select id="finish"></select></label>
+          <div class="field">Background colour
+            <div id="backgrounds" class="swatch-picker"></div>
+          </div>
+          <label class="field">Veneer <select id="veneer"></select></label>
+          <div class="field">Add-ons <div id="extras" class="checks-list"></div></div>
+          <label class="field">Quantity <input id="quantity" type="number" min="1" value="25" /></label>
+        </section>
+
+        <section>
+          <h2><span>04</span> Top side</h2>
+          <div id="top-options" class="radio-list"></div>
+          <label id="top-drop" class="dropzone small" hidden>
+            <input id="top-file" type="file" accept=".jpg,.jpeg,.png,.tif,.tiff,.svg" hidden />
+            <strong>Add top print artwork</strong>
+            <span>1-2 solid colours, up to 7.5" x 14" between the truck holes.</span>
+          </label>
+          <div id="top-info" class="file-info" hidden></div>
+        </section>
+
+        <details class="advanced">
+          <summary>Advanced (experienced artists)</summary>
+          <p class="muted small">Digital heat transfer suits almost all artwork. Only change the print method if you know your art needs it.</p>
+          <label class="field">Print method <select id="method"></select></label>
+          <div id="method-notes" class="small muted"></div>
+        </details>
+      </aside>
+
+      <section class="stage">
+        <div class="stage-tabs">
+          <button data-tab="3d" class="active">3D proof</button>
+          <button data-tab="flat">Flat template</button>
+          <span class="spacer"></span>
+          <div class="views" id="views">
+            <button data-view="bottom" class="active">Graphic</button>
+            <button data-view="top">Top</button>
+            <button data-view="angle">Angle</button>
+            <button data-view="side">Side</button>
+          </div>
+        </div>
+        <div id="viewer" class="viewer"></div>
+        <div id="flat" class="flat" hidden>
+          <canvas id="flat-canvas"></canvas>
+          <ul class="legend">
+            <li><i style="background:#00d1ff"></i>Deck edge (trim line)</li>
+            <li><i class="dash" style="border-color:#ff3df2"></i>Bleed: art must reach here</li>
+            <li><i class="dash" style="border-color:#3dff7a"></i>Safe area: keep text inside</li>
+            <li><i style="background:#ff2828"></i>Detail at risk of trimming</li>
+          </ul>
+        </div>
+        <div class="stage-foot">
+          <label class="check"><input id="trucks" type="checkbox" /> Show trucks and wheels</label>
+          <span id="estimate-note" class="note"></span>
+          <span class="note">Proof colours are approximate. Screens can't show CMYK print colour exactly.</span>
+        </div>
+        <div id="empty" class="empty">Upload artwork or pick a sample to see your proof.</div>
+      </section>
+
+      <aside class="panel report">
+        <div id="report">
+          <h2>Artwork review</h2>
+          <p class="muted">The review appears here after you add artwork.</p>
+        </div>
+      </aside>
+    </main>
+
+    <dialog id="order-dialog">
+      <form id="order-form" method="dialog">
+        <h2>Submit order</h2>
+        <div id="order-summary" class="order-summary"></div>
+        <div class="grid2">
+          <label class="field">Name <input name="name" autocomplete="name" required /></label>
+          <label class="field">Email <input name="email" type="email" autocomplete="email" required /></label>
+          <label class="field">Company or brand <input name="company" autocomplete="organization" /></label>
+          <label class="field">Phone <input name="phone" type="tel" autocomplete="tel" /></label>
+        </div>
+        <label class="field">Notes for production <textarea name="notes" rows="3"></textarea></label>
+        <label class="check"><input name="approve" type="checkbox" required /> I've checked the proof and the review, and I approve this artwork.</label>
+        <p id="order-error" class="error" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" id="order-cancel" class="ghost">Cancel</button>
+          <button type="submit" id="order-submit" class="primary">Submit order</button>
+        </div>
+      </form>
+      <div id="order-done" hidden></div>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

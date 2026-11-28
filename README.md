@@ -1,3 +1,55 @@
-# deckproof
+# Deck Proof
 
-Skateboard artwork proofs and print preflight.
+Customers upload skateboard artwork, pick any Point Distribution deck shape, choose print options, and see:
+
+- a **3D proof** of the art on the deck (graphic, top, angle and side views, optional trucks and wheels)
+- a **flat template proof** with the trim line, bleed, safe area, truck holes and any at-risk detail marked
+- an **artwork review**: print ready or not, spot colours vs CMYK process, and every production issue with a fix
+- a **Submit order** step that packages the art, proofs, specs and review (see `docs/ORDERS.md`)
+
+Everything runs in the browser. Nothing is uploaded to a server.
+
+## Run it
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm test         # preflight and shape unit tests
+npm run build    # static site in dist/
+```
+
+Use the "Or try" buttons to load sample artwork: print-ready art, a 2-colour logo, and a file with the common problems.
+
+## Where things live
+
+| Path | What |
+|---|---|
+| `src/config/shapes.js` | **Deck shape catalog.** Add or edit shapes here: size, wheelbase, nose/tail, concave, kicks, end profile, bleed canvas, truck hole pattern. A shape can also use an explicit outline polygon from a vector file. |
+| `src/config/preflight-rules.js` | **Preflight thresholds and every print option** (methods, spot/CMYK, finishes, background colours, veneers, add-ons, top side). Every value is tagged with where it came from. |
+| `src/config/orders.js` | Order submission settings (backend endpoint, off for now). |
+| `src/ui/theme.css` | **Brand theme.** All colours and fonts. Swap in Point's brand here. |
+| `docs/ORDERS.md` | Order package format and the backend plan. |
+| `docs/PRINT_RULES.md` | The print rules distilled from the reference pages, and what each check does. |
+| `src/analysis/preflight.js` | Runs the checks and recommends a method. Pure JS, no DOM. |
+| `src/analysis/metrics.js` | Image measurements: palette, gradients, sharpness, CMYK gamut estimate, content bounds. |
+| `src/analysis/decode.js` | Reads JPEG, PNG, TIFF (incl. CMYK) and SVG, plus colour mode and dpi from the file header. |
+| `src/render/` | three.js deck model and textures. |
+| `src/ui/` | Report, flat proof, sample art, styles. |
+
+## How the proof is built
+
+The art is centered on the shape's full-bleed canvas (9" x 34" for decks 8.5" and under), image top = nose. "Fill deck" scales it to cover the canvas, "Show whole image" fits it inside. The 3D deck is generated from the shape data: outline, concave, nose and tail kicks, 7-ply edge, and drilled truck holes. Finishes are simulated: regular (white underlay), transparent (multiply over maple), knockout (wood where the art is empty).
+
+Proof colours are approximate. A browser can't show CMYK print colour exactly.
+
+## Known limits
+
+- AI, EPS, PDF and PSD files can't be previewed yet. The app asks for a raster or SVG export.
+- Deck lengths, wheelbases, kicks and the XL, old school and pintail artboards are estimates until the Illustrator templates are traced in. Shapes take an exact `outline` polygon for that.
+- The stocked background colours are a placeholder list.
+- The theme is a neutral placeholder until Point's brand assets are added.
+- The checks are heuristics. A person should still sign off on each proof.
+
+## Deploy
+
+Merging to `main` runs `.github/workflows/pages.yml`: tests, build, then publish `dist/` to GitHub Pages at https://deckproof.itschefff.com (the domain is set by `public/CNAME`). In the repo's Settings > Pages, "Source" must be **GitHub Actions**.

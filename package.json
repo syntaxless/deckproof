@@ -1,0 +1,22 @@
+{
+  "name": "deck-proof",
+  "version": "1.0.0",
+  "description": "Skateboard artwork upload, 3D deck proof and print preflight",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "three": "^0.170.0",
+    "utif2": "^4.1.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  },
+  "private": true,
+  "type": "module"
+}
