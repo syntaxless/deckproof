@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deck Proof</title>
+    <link rel="stylesheet" href="/src/ui/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">Deck Proof <span>artwork check and 3D preview</span></div>
+      <div class="top-actions">
+        <button id="download-proof" class="ghost" disabled>Download proof</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="panel controls">
+        <section>
+          <h2>1. Artwork</h2>
+          <label id="dropzone" class="dropzone">
+            <input id="file" type="file" accept=".jpg,.jpeg,.png,.tif,.tiff,.svg,.webp,.ai,.eps,.pdf" hidden />
+            <strong>Drop artwork here</strong>
+            <span>or click to choose. TIFF, JPEG, PNG or SVG, 300 dpi, 9" x 34" full bleed.</span>
+          </label>
+          <div class="samples">
+            <span>Or try:</span>
+            <button data-sample="good">Print-ready art</button>
+            <button data-sample="logo">2-colour logo</button>
+            <button data-sample="problem">Art with problems</button>
+          </div>
+          <div id="file-info" class="file-info" hidden></div>
+          <button id="rotate" class="ghost small" hidden>Rotate 90°</button>
+        </section>
+
+        <section>
+          <h2>2. Deck shape</h2>
+          <div id="shapes" class="shapes"></div>
+          <div id="shape-spec" class="spec"></div>
+        </section>
+
+        <section>
+          <h2>3. Print options</h2>
+          <label class="field">Fit
+            <select id="fit">
+              <option value="cover">Fill deck (crop edges if needed)</option>
+              <option value="contain">Show whole image</option>
+            </select>
+          </label>
+          <label class="field">Finish
+            <select id="finish"></select>
+          </label>
+          <label class="field">Print method
+            <select id="method"></select>
+          </label>
+          <label class="field">Quantity
+            <input id="quantity" type="number" min="1" value="25" />
+          </label>
+          <label class="check"><input id="special" type="checkbox" /> Metallic, fluorescent or other specialty ink</label>
+          <label class="check"><input id="pantone" type="checkbox" /> Colours must match Pantone exactly</label>
+        </section>
+      </aside>
+
+      <section class="stage">
+        <div class="stage-tabs">
+          <button data-tab="3d" class="active">3D proof</button>
+          <button data-tab="flat">Flat template</button>
+          <span class="spacer"></span>
+          <div class="views" id="views">
+            <button data-view="bottom" class="active">Graphic</button>
+            <button data-view="top">Top</button>
+            <button data-view="angle">Angle</button>
+            <button data-view="side">Side</button>
+          </div>
+        </div>
+        <div id="viewer" class="viewer"></div>
+        <div id="flat" class="flat" hidden>
+          <canvas id="flat-canvas"></canvas>
+          <ul class="legend">
+            <li><i style="background:#00d1ff"></i>Deck edge (trim line)</li>
+            <li><i class="dash" style="border-color:#ff3df2"></i>Bleed: art must reach here</li>
+            <li><i class="dash" style="border-color:#3dff7a"></i>Safe area: keep text inside</li>
+            <li><i style="background:#ff2828"></i>Detail at risk of trimming</li>
+          </ul>
+        </div>
+        <div class="stage-foot">
+          <label class="check"><input id="grip" type="checkbox" checked /> Griptape on top</label>
+          <label class="check"><input id="trucks" type="checkbox" /> Show trucks and wheels</label>
+          <span class="note">Proof colours are approximate. Screens can't show CMYK print colour exactly.</span>
+        </div>
+        <div id="empty" class="empty">Upload artwork or pick a sample to see your proof.</div>
+      </section>
+
+      <aside class="panel report" id="report">
+        <h2>Artwork review</h2>
+        <p class="muted">The review appears here after you add artwork.</p>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
