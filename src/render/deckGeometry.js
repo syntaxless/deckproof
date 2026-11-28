@@ -5,9 +5,10 @@
  * The graphic is on the bottom (-z) face.
  */
 import * as THREE from 'three';
-import { halfWidthAt, TRUCK_HOLE_PATTERNS } from '../config/shapes.js';
+import { halfWidthAt, notchHalfWidthAt, outlinePolygon, TRUCK_HOLE_PATTERNS } from '../config/shapes.js';
 
 export const DECK_THICKNESS = 0.45; // 7-ply maple, roughly 7/16"
+export const thicknessFor = (plies = 7) => 0.45 * (plies / 7);
 
 /** Height of the deck's mid-surface at (x, y): concave plus nose/tail kicks. */
 export function surfaceZ(shape, x, y) {
@@ -25,60 +26,64 @@ export function surfaceZ(shape, x, y) {
   return z;
 }
 
-export function buildDeckGeometry(shape, { rows = 260, cols = 28 } = {}) {
-  const T = DECK_THICKNESS;
+export function buildDeckGeometry(shape, { rows = 260, cols = 32 } = {}) {
+  const T = thicknessFor(shape.plyCount);
   const half = shape.length / 2;
   const bw = shape.bleed.width;
   const bl = shape.bleed.length;
+  const H = cols / 2; // columns per half (left: -hw..-inner, right: inner..hw)
 
   const top = { pos: [], uv: [], idx: [] };
   const bottom = { pos: [], uv: [], idx: [] };
-  const rightEdge = [];
-  const leftEdge = [];
+  const perRow = 2 * (H + 1);
 
   for (let r = 0; r <= rows; r++) {
     // Denser rows near the tips, where the outline curves fastest.
-    const s = r / rows;
-    const y = -half + shape.length * (0.5 - 0.5 * Math.cos(Math.PI * s));
+    const y = -half * Math.cos((Math.PI * r) / rows);
     const hw = Math.max(halfWidthAt(shape, y), 1e-4);
-    for (let c = 0; c <= cols; c++) {
-      const x = -hw + (2 * hw * c) / cols;
-      const z = surfaceZ(shape, x, y);
-      // Bottom UVs are mirrored in x so the art reads correctly when the deck
-      // is flipped over to look at the graphic.
-      const u = (bw / 2 - x) / bw;
-      const v = (y + bl / 2) / bl;
-      top.pos.push(x, y, z + T / 2);
-      top.uv.push((x + shape.width / 2) / shape.width, (y + half) / shape.length);
-      bottom.pos.push(x, y, z - T / 2);
-      bottom.uv.push(u, v);
+    const inner = Math.min(notchHalfWidthAt(shape, y), hw);
+    for (let side = 0; side < 2; side++) {
+      for (let c = 0; c <= H; c++) {
+        const t = c / H;
+        const x = side === 0 ? -hw + (hw - inner) * t : inner + (hw - inner) * t;
+        const z = surfaceZ(shape, x, y);
+        // Bottom UVs are mirrored in x so the art reads correctly when the
+        // deck is flipped over to look at the graphic.
+        top.pos.push(x, y, z + T / 2);
+        top.uv.push((x + shape.width / 2) / shape.width, (y + half) / shape.length);
+        bottom.pos.push(x, y, z - T / 2);
+        bottom.uv.push((bw / 2 - x) / bw, (y + bl / 2) / bl);
+      }
     }
-    rightEdge.push([hw, y]);
-    leftEdge.push([-hw, y]);
   }
   for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const a = r * (cols + 1) + c;
-      const b = a + 1;
-      const d = a + cols + 1;
-      const e = d + 1;
-      top.idx.push(a, b, e, a, e, d);
-      bottom.idx.push(a, e, b, a, d, e);
+    for (let side = 0; side < 2; side++) {
+      for (let c = 0; c < H; c++) {
+        const a = r * perRow + side * (H + 1) + c;
+        const b = a + 1;
+        const d = a + perRow;
+        const e = d + 1;
+        top.idx.push(a, b, e, a, e, d);
+        bottom.idx.push(a, e, b, a, d, e);
+      }
     }
   }
 
-  // Side wall: walk the outline (right edge up, left edge down).
-  const loop = [...rightEdge, ...leftEdge.reverse()];
+  // Side wall: follow the full outline (including any tail notch).
+  const loop = outlinePolygon(shape, 220);
   const side = { pos: [], uv: [], idx: [] };
   let perim = 0;
-  for (let i = 0; i < loop.length; i++) {
-    const [x, y] = loop[i];
-    if (i > 0) perim += Math.hypot(x - loop[i - 1][0], y - loop[i - 1][1]);
+  for (let i = 0; i <= loop.length; i++) {
+    const [x, y] = loop[i % loop.length];
+    if (i > 0) {
+      const [px, py] = loop[i - 1];
+      perim += Math.hypot(x - px, y - py);
+    }
     const z = surfaceZ(shape, x, y);
     side.pos.push(x, y, z - T / 2, x, y, z + T / 2);
     side.uv.push(perim / 4, 0, perim / 4, 1);
   }
-  for (let i = 0; i < loop.length - 1; i++) {
+  for (let i = 0; i < loop.length; i++) {
     const a = i * 2;
     side.idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
   }

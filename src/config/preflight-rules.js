@@ -81,54 +81,64 @@ export const PREFLIGHT_RULES = {
     gradientShare: 0.12,
   },
 
+  colorModes: {
+    // Business rule (Apex Laminates / Point, decided 2026-11-27): recommend
+    // spot colours up to this many flat colours, CMYK process above it or
+    // whenever the art has gradients, fades or photos.
+    maxSpotColors: 4,
+  },
+
   methods: {
     // [PD] Direct screen: "14 x 7.5 maximum print size between the truck holes".
     directScreenMax: { length: 14, width: 7.5 },
-    // [PD] Direct screen is for small 1-2 colour graphics.
+    // [PD] Direct screen is for small 1-2 colour graphics and top prints.
     directScreenMaxColors: 2,
     // [PD] Screen-printed transfer "works best for 1-2 solid full length print colours".
     screenTransferBestColors: 2,
-    // [PD] >2 colours: digital is usually cheaper "unless you are doing 100s".
-    // [ASM] quantities at which screen setup fees pay off.
-    screenTransferMinQty: 100,
-    screenTransferManyColorsMinQty: 300,
-    screenTransferMaxColors: 5,
-    // [PD] in-stock program minimum.
+    // [PD] in-stock program minimum. One-off samples are available.
     orderMinimum: 25,
+    // Business rule: screen methods are never recommended. Customers can still
+    // choose them, and options that need them (specialty inks, foil) say so.
+    recommend: 'digital',
   },
 };
 
 /**
- * Print methods offered, with what each can and can't do. [PD] Skateboard
- * Manufacturing (print options) and Skateboard Printing 101.
+ * Print methods. [PD] Skateboard Manufacturing (print options), Deck Printing
+ * Options, Skateboard Printing 101.
  */
 export const PRINT_METHODS = {
   digital: {
     id: 'digital',
     name: 'Digital heat transfer',
-    summary:
-      'Full-colour digital print on a transfer sheet, heat-pressed onto the deck. No screen setup fees.',
-    goodFor: ['Many colours', 'Gradients, fades and shading', 'Photos and fine detail', 'Small runs and samples'],
-    limits: [
-      'Pantone colours are matched closely, not exactly',
-      'No metallic, pearlescent, fluorescent or glow inks',
-      'Knockout prints are possible but limited',
-    ],
+    summary: 'Full-colour print on a transfer sheet, heat-pressed so the ink bonds to the deck. Most artwork is best reproduced this way. No screen setup fees, single samples available.',
+    limits: ['Pantone colours are matched closely, not exactly', 'No metallic, pearlescent, fluorescent or glow inks', 'Knockout prints have limitations'],
   },
   screenTransfer: {
     id: 'screenTransfer',
     name: 'Screen-printed heat transfer',
-    summary:
-      'Each colour is screened onto a transfer sheet, then heat-pressed. One screen per colour, with setup fees.',
-    goodFor: ['1-2 solid colours', 'Exact Pantone matching', 'Metallic and specialty inks', 'Knockout prints', 'Large runs'],
-    limits: ['No gradients, fades or photos', 'Every extra colour adds a screen and a setup fee'],
+    summary: 'One screen per colour (C, M, Y, K and white for process). For 1-2 solid full-board colours, exact Pantone, metallics and knockouts. Setup fees per screen.',
+    limits: ['No gradients, fades or photos', 'Every colour adds a screen and a setup fee'],
   },
   directScreen: {
     id: 'directScreen',
     name: 'Direct screen print',
-    summary: 'Ink screened straight onto the deck. Best for small one or two colour graphics and top prints.',
-    goodFor: ['Small 1-2 colour logos', 'Top-side prints', 'Graphics over a stocked background colour'],
-    limits: ['Maximum 14" x 7.5" between the truck holes', 'Not for full-bleed graphics', 'Not for fine detail'],
+    summary: 'Ink screened straight onto the deck. For small 1-2 colour graphics and top prints.',
+    limits: ['Maximum 14" x 7.5" between the truck holes', 'No full-board prints', 'No fine detail'],
+  },
+};
+
+/** Spot colour vs CMYK process. [PD] Printing 101, Artwork Info. */
+export const COLOR_MODES = {
+  spot: {
+    id: 'spot',
+    name: 'Spot colours (Pantone)',
+    summary: 'Each colour is a Pantone Solid Coated swatch. Best for flat graphics with 4 or fewer colours: cleaner, more consistent colour.',
+  },
+  process: {
+    id: 'process',
+    name: 'CMYK process',
+    summary: 'Colours are built from cyan, magenta, yellow and black. Needed for more than 4 colours, gradients, fades and photos.',
   },
 };
 
@@ -136,17 +146,57 @@ export const PRINT_METHODS = {
 export const FINISHES = {
   regular: {
     id: 'regular',
-    name: 'Regular (white underlay)',
+    name: 'Regular',
     summary: 'Full white underlay, so colours print solid. Transparent areas print white.',
   },
   transparent: {
     id: 'transparent',
-    name: 'Transparent (wood shows through)',
-    summary: 'No white underlay. Wood grain shows through light colours, and white areas are bare wood.',
+    name: 'Transparent',
+    summary: 'No white underlay. Wood grain shows through light colours and white areas are bare wood.',
   },
   knockout: {
     id: 'knockout',
-    name: 'Knockout (wood where art is empty)',
-    summary: 'White under each colour, none where the wood should show. Usually screen printed.',
+    name: 'Knockout',
+    summary: 'White under each colour, none where the wood should show. Usually screen printed with high minimums.',
   },
+};
+
+/**
+ * Stocked bottom (background) pass colours. [PD] Point offers these but the
+ * colour list is on a page we haven't read yet. [ASM] placeholder list:
+ * replace names and hex values with Point's stocked colours.
+ */
+export const BACKGROUNDS = {
+  none: { id: 'none', name: 'None (natural maple)', hex: null },
+  black: { id: 'black', name: 'Black', hex: '#141414' },
+  white: { id: 'white', name: 'White', hex: '#f4f2ec' },
+  red: { id: 'red', name: 'Red', hex: '#b3261e' },
+  blue: { id: 'blue', name: 'Blue', hex: '#1d4e9e' },
+};
+
+/** Veneer / wood options. [PD] Skateboard Manufacturing: available through a rep. */
+export const VENEERS = {
+  maple: { id: 'maple', name: 'Natural maple', plyColors: ['#d9b98a', '#c9a473', '#e3c79b'], rep: false },
+  colored: { id: 'colored', name: 'Coloured veneers', plyColors: ['#d9b98a', '#2b6cb0', '#e3c79b', '#c53030', '#e3c79b', '#2f855a', '#d9b98a'], rep: true },
+  bamboo: { id: 'bamboo', name: 'Bamboo', plyColors: ['#d8c48f', '#c8b37a', '#e2d29f'], rep: true },
+};
+
+/**
+ * Add-ons. [PD] Artwork Info: digital can't print metallic, pearlescent,
+ * fluorescent or phosphorescent inks; they need screen-printed transfers.
+ * Skateboard Manufacturing: metallic ink and foil are combined with other
+ * print types (bigger minimums, extra cost); wood burn through a rep.
+ */
+export const EXTRAS = {
+  metallic: { id: 'metallic', name: 'Metallic ink', needsScreen: true },
+  specialty: { id: 'specialty', name: 'Fluorescent, pearlescent or glow ink', needsScreen: true },
+  foil: { id: 'foil', name: 'Foil', needsScreen: true },
+  woodBurn: { id: 'woodBurn', name: 'Wood burn', needsScreen: false },
+};
+
+/** Top-side options. [PD] Direct screen is used for top prints. */
+export const TOP_OPTIONS = {
+  grip: { id: 'grip', name: 'Black griptape' },
+  none: { id: 'none', name: 'No griptape (bare top)' },
+  topPrint: { id: 'topPrint', name: 'Top print (direct screen)' },
 };

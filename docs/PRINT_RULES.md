@@ -1,5 +1,7 @@
 # Skateboard print rules (reference)
 
+Printing is done by Apex Laminates LLC (Point Distribution's parent company) following Point's guidelines, so Point's public pages are the rule source.
+
 What the preflight checks and why. Distilled from Point Distribution's public pages, read on 2026-11-25:
 
 | Short name | Page |
@@ -34,6 +36,32 @@ The numbers live in code at `src/config/preflight-rules.js` (thresholds) and `sr
 - RGB has a wider gamut than CMYK can print, so submit CMYK. Screens are brighter than print. *(Printing 101, Artwork Info)*
 - Spot colours use Pantone Solid Coated. Anything else is converted to the nearest Pantone. *(Printing 101)*
 - Up to 200 MB through the submission page. *(Artwork Info)*
+
+## What the app recommends
+
+Business rules set by Point (2026-11-27):
+
+- **Always a digital heat transfer.** Screen printing is never suggested. Experienced artists can still pick a screen-printed transfer or a direct screen print under **Advanced**, and the review checks those methods' limits.
+- **Spot colours vs CMYK process** is the recommendation instead:
+  - **Spot colours (Pantone Solid Coated)** for art with 4 or fewer flat colours.
+  - **CMYK process** for more than 4 colours, or any gradients, fades, shading or photos.
+  - The limit is `colorModes.maxSpotColors` in `src/config/preflight-rules.js`.
+- Metallic, fluorescent, pearlescent and glow inks and foil can't be printed digitally. Choosing them adds a screen-printed layer, with bigger minimums and a rep's confirmation.
+
+## Print options in the app
+
+| Option | Values | Source |
+|---|---|---|
+| Shape | Every shape with a template (22) | Artwork Templates |
+| Concave | Mellow, Steep, Flat (standard); Mini; XL Street; Cruiser; Old School; Pintail LB | Skateboard Manufacturing |
+| Plies | 7 (pintails 7, 8 or 9 on a custom run) | Skateboard Manufacturing |
+| Colours | Recommended, Spot (Pantone), CMYK process | Printing 101 |
+| Finish | Regular, Transparent, Knockout | Skateboard Manufacturing |
+| Background colour | Stocked bottom pass colours (**placeholder list until Point's colours are added**) | Skateboard Manufacturing |
+| Veneer | Natural maple, coloured veneers, bamboo (through a rep) | Skateboard Manufacturing |
+| Add-ons | Metallic ink, fluorescent/pearlescent/glow ink, foil, wood burn | Artwork Info, Skateboard Manufacturing |
+| Top side | Black griptape, bare top, top print (direct screen, up to 7.5" x 14", 1-2 colours) | Deck Printing Options |
+| Print method (Advanced) | Digital heat transfer (standard), screen-printed transfer, direct screen | Deck Printing Options |
 
 ## Print methods
 
@@ -77,8 +105,12 @@ Mixing methods (for example a metallic layer over a digital print) is possible w
 | Template lines | Deck outline or truck hole marks found in the art | |
 | Colour mode | (optional: RGB) | RGB, with an estimate of colours outside CMYK |
 | Transparency | | Soft edges with a knockout finish |
-| Method fit | Gradients with screen printing, full-deck art with direct screen, specialty ink with digital | Too many colours for screen, exact Pantone with digital |
-| Finish | | Knockout with digital |
+| Colours | Spot colours chosen for art with gradients | Spot colours chosen for more than 4 colours |
+| Method fit (Advanced only) | Gradients with screen printing, full-deck art with direct screen | Too many colours for screen |
+| Add-ons | | Specialty inks or foil (adds a screen layer) |
+| Background colour | | Hidden under full-bleed art with a white underlay |
+| Top print | Gradients | More than 2 colours |
+| Finish | | Knockout with digital (a plain background colour in the file is treated as bare wood) |
 
 ### Not checked automatically (yet)
 

@@ -1,0 +1,55 @@
+/*
+ * Brand theme. Every colour and font the app uses comes from these tokens,
+ * so matching the Point Distribution brand means editing this file only.
+ *
+ * TODO(brand): replace with Point's palette and typefaces once the brand
+ * assets arrive. Current values are a neutral placeholder.
+ */
+:root {
+  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Arial Narrow', 'Helvetica Neue', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --brand: #111111;       /* primary brand colour (buttons, marks) */
+  --brand-ink: #ffffff;   /* text on --brand */
+  --accent: #e4002b;      /* highlight colour */
+
+  --bg: #f3f2ef;
+  --panel: #ffffff;
+  --ink: #141414;
+  --muted: #6b6b70;
+  --line: #e2e0db;
+  --stage: #1d1d20;
+
+  --pass: #16794a;
+  --pass-bg: #e3f5ea;
+  --warn: #9a5b00;
+  --warn-bg: #fff1d6;
+  --fail: #b42318;
+  --fail-bg: #fde4e1;
+  --info: #3a4a6b;
+  --info-bg: #e8edf7;
+
+  --radius: 4px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand: #f2f2f2;
+    --brand-ink: #111111;
+    --accent: #ff4d63;
+    --bg: #131315;
+    --panel: #1c1c1f;
+    --ink: #ededf0;
+    --muted: #9a9aa3;
+    --line: #2e2e33;
+    --stage: #0d0d0f;
+    --pass: #5fd394;
+    --pass-bg: #143323;
+    --warn: #f2b65a;
+    --warn-bg: #3a2a10;
+    --fail: #ff8a80;
+    --fail-bg: #3d1714;
+    --info: #a9b8da;
+    --info-bg: #1e2638;
+  }
+}

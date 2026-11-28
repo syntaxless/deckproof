@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { buildDeckGeometry, surfaceZ, DECK_THICKNESS } from './deckGeometry.js';
+import { buildDeckGeometry, surfaceZ, thicknessFor } from './deckGeometry.js';
 import { makePlyCanvas } from './textures.js';
 import { TRUCK_HOLE_PATTERNS } from '../config/shapes.js';
 
@@ -84,6 +84,15 @@ export class DeckViewer {
     if (!this.viewSet) this.setView('bottom');
   }
 
+  setPlyColors(colors) {
+    this.materials.side.map?.dispose();
+    const ply = new THREE.CanvasTexture(makePlyCanvas(this.shape?.plyCount ?? 7, colors));
+    ply.colorSpace = THREE.SRGBColorSpace;
+    ply.wrapS = THREE.RepeatWrapping;
+    this.materials.side.map = ply;
+    this.materials.side.needsUpdate = true;
+  }
+
   setTrucks(on) {
     this.showTrucks = on;
     if (this.trucks) this.trucks.visible = on;
@@ -141,7 +150,7 @@ function buildTrucks(shape) {
   const axle = Math.min(shape.width * 0.95, 8.5);
   for (const side of [1, -1]) {
     const yc = side * (shape.wheelbase / 2 + pat.along / 2);
-    const zb = surfaceZ(shape, 0, yc) - DECK_THICKNESS / 2;
+    const zb = surfaceZ(shape, 0, yc) - thicknessFor(shape.plyCount) / 2;
     const base = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.2, 0.35), metal);
     base.position.set(0, yc, zb - 0.18);
     group.add(base);

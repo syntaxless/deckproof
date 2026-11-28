@@ -51,12 +51,11 @@ export function makeGripCanvas(size = 512) {
 }
 
 /** Ply stripes for the deck edge. v runs bottom (0) to top (1) of the deck. */
-export function makePlyCanvas(plies = 7) {
+export function makePlyCanvas(plies = 7, colors = ['#d9b98a', '#c9a473', '#e3c79b']) {
   const c = document.createElement('canvas');
   c.width = 64;
   c.height = 128;
   const ctx = c.getContext('2d');
-  const colors = ['#d9b98a', '#c9a473', '#e3c79b'];
   for (let i = 0; i < plies; i++) {
     ctx.fillStyle = colors[i % colors.length];
     ctx.fillRect(0, (i * c.height) / plies, c.width, c.height / plies);
@@ -72,7 +71,29 @@ export function makePlyCanvas(plies = 7) {
  * placement:  from analysis/placement.js
  * finish:     regular | transparent | knockout
  */
-export function composeBottom({ art, shape, placement, finish = 'regular', height = 4096, holes = true }) {
+const knockoutCache = new WeakMap();
+/** Copy of the art with its plain background colour made transparent. */
+function knockOutBackground(art, rgb, tolerance = 40) {
+  const key = rgb.join(',');
+  const cached = knockoutCache.get(art);
+  if (cached?.key === key) return cached.canvas;
+  const c = document.createElement('canvas');
+  c.width = art.width;
+  c.height = art.height;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(art, 0, 0);
+  const img = ctx.getImageData(0, 0, c.width, c.height);
+  const d = img.data;
+  const t2 = tolerance * tolerance;
+  for (let p = 0; p < d.length; p += 4) {
+    if ((d[p] - rgb[0]) ** 2 + (d[p + 1] - rgb[1]) ** 2 + (d[p + 2] - rgb[2]) ** 2 <= t2) d[p + 3] = 0;
+  }
+  ctx.putImageData(img, 0, 0);
+  knockoutCache.set(art, { key, canvas: c });
+  return c;
+}
+
+export function composeBottom({ art, shape, placement, finish = 'regular', height = 4096, holes = true, background = null, knockoutColor = null }) {
   const bw = shape.bleed.width;
   const bl = shape.bleed.length;
   const ppi = height / bl;
@@ -81,6 +102,11 @@ export function composeBottom({ art, shape, placement, finish = 'regular', heigh
   c.height = height;
   const ctx = c.getContext('2d');
   ctx.drawImage(makeWoodCanvas(256, 1024), 0, 0, c.width, c.height);
+  if (background) {
+    // Stocked background pass colour, printed under the graphic.
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, c.width, c.height);
+  }
 
   const aw = placement.artWidth * ppi;
   const al = placement.artLength * ppi;
@@ -96,7 +122,9 @@ export function composeBottom({ art, shape, placement, finish = 'regular', heigh
       ctx.drawImage(art, ax, ay, aw, al);
       ctx.globalCompositeOperation = 'source-over';
     } else {
-      ctx.drawImage(art, ax, ay, aw, al);
+      // Knockout: wood (or the background colour) shows where the art is
+      // empty. A plain background colour in the file counts as empty.
+      ctx.drawImage(knockoutColor ? knockOutBackground(art, knockoutColor) : art, ax, ay, aw, al);
     }
   }
   if (holes) drawHoles(ctx, shape, ppi, c.width, c.height, '#2a2018');
@@ -104,7 +132,7 @@ export function composeBottom({ art, shape, placement, finish = 'regular', heigh
 }
 
 /** Top face: griptape or bare wood, with the truck holes. Covers the deck's own width x length. */
-export function composeTop({ shape, mode = 'grip', height = 2048 }) {
+export function composeTop({ shape, mode = 'grip', height = 2048, topArt = null, topPlacement = null }) {
   const ppi = height / shape.length;
   const c = document.createElement('canvas');
   c.width = Math.round(shape.width * ppi);
@@ -116,6 +144,11 @@ export function composeTop({ shape, mode = 'grip', height = 2048 }) {
     ctx.fillRect(0, 0, c.width, c.height);
   } else {
     ctx.drawImage(makeWoodCanvas(256, 1024, 11), 0, 0, c.width, c.height);
+  }
+  if (mode === 'topPrint' && topArt && topPlacement) {
+    const w = topPlacement.artWidth * ppi;
+    const l = topPlacement.artLength * ppi;
+    ctx.drawImage(topArt, (c.width - w) / 2, (c.height - l) / 2, w, l);
   }
   drawHoles(ctx, shape, ppi, c.width, c.height, mode === 'grip' ? '#000' : '#2a2018', -1);
   return c;

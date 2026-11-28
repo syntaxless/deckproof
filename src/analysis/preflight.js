@@ -9,10 +9,10 @@
  *   native:   { luma(x, y) }          luminance at native pixel coords (optional)
  *   nativeCrop: {width, height, data} native-resolution crop for sharpness (optional)
  *   shape:    entry from config/shapes.js
- *   options:  { fit, finish, quantity, specialInks, exactPantone, method }
+ *   options:  see DEFAULT_OPTIONS below
  * }
  */
-import { PREFLIGHT_RULES, PRINT_METHODS, FINISHES } from '../config/preflight-rules.js';
+import { PREFLIGHT_RULES, PRINT_METHODS, FINISHES, COLOR_MODES, BACKGROUNDS, EXTRAS } from '../config/preflight-rules.js';
 import { outlinePolygon, signedDistanceToEdge, truckHolePositions, TRUCK_HOLE_PATTERNS } from '../config/shapes.js';
 import { computePlacement, deckToImage, imageToDeck } from './placement.js';
 import {
@@ -28,9 +28,20 @@ import {
 
 const RANK = { pass: 0, info: 0, warn: 1, fail: 2 };
 
+export const DEFAULT_OPTIONS = {
+  fit: 'cover',
+  finish: 'regular',
+  method: 'digital', // screen methods only when an experienced artist picks them
+  colorMode: 'auto', // auto | spot | process
+  quantity: 25,
+  background: 'none',
+  veneer: 'maple',
+  extras: { metallic: false, specialty: false, foil: false, woodBurn: false },
+};
+
 export function runPreflight(input, rules = PREFLIGHT_RULES) {
   const { meta, analysis, shape } = input;
-  const options = { fit: 'cover', finish: 'regular', quantity: 25, specialInks: false, exactPantone: false, method: 'auto', ...input.options };
+  const options = { ...DEFAULT_OPTIONS, ...input.options, extras: { ...DEFAULT_OPTIONS.extras, ...input.options?.extras } };
   const checks = [];
   const add = (c) => checks.push(c);
 
@@ -77,16 +88,19 @@ export function runPreflight(input, rules = PREFLIGHT_RULES) {
   const inkColors = Math.max(1, pal.count - (contentSize.fullBleed || bounds.background === 'transparent' || !bounds.background ? 0 : 1));
   const art = { colors: inkColors, totalColors: pal.count, background: bounds.background, palette: pal.colors, gradientShare: grad, hasGradients, contentSize, bounds, alpha, outOfGamut: oog };
   const recommendation = recommendMethod(art, options, rules);
-  const chosen = options.method === 'auto' ? recommendation.method : options.method;
+  const chosen = options.method;
+  const colorMode = options.colorMode === 'auto' ? recommendation.colorMode : options.colorMode;
+  add(colorModeCheck(colorMode, art, rules));
   for (const c of methodChecks(chosen, art, options, rules)) add(c);
   add(finishCheck(chosen, options, art));
+  for (const c of optionChecks(chosen, art, options)) add(c);
 
   const status = checks.reduce((s, c) => (RANK[c.status] > RANK[s] ? c.status : s), 'pass');
   return {
     status,
     printReady: status !== 'fail',
     checks,
-    recommendation: { ...recommendation, chosen, chosenName: PRINT_METHODS[chosen].name },
+    recommendation: { ...recommendation, chosen, chosenName: PRINT_METHODS[chosen].name, chosenColorMode: colorMode },
     stats: {
       dpi: placement.dpi,
       placement,
@@ -307,7 +321,7 @@ function checkTemplateArtifacts(lumaAt, shape, placement, rules) {
 }
 
 function checkColorMode(meta, oog, rules) {
-  const base = { id: 'color-mode', title: 'Colour mode (CMYK)', source: 'Artwork Info, Printing 101' };
+  const base = { id: 'color-mode', title: 'File colour space (CMYK)', source: 'Artwork Info, Printing 101' };
   const oogPct = (oog * 100).toFixed(1);
   if (meta.colorSpace === 'cmyk') return { ...base, status: 'pass', detail: 'File is CMYK.' };
   const shift = oog > rules.color.outOfGamutWarnShare;
@@ -345,62 +359,71 @@ function contentSizeInches(bounds, placement, shape) {
   };
 }
 
-export function recommendMethod(art, options, rules = PREFLIGHT_RULES) {
-  const m = rules.methods;
+/**
+ * Recommendation. Business rule: always a digital heat transfer (screen
+ * methods are never suggested), and the colour choice is spot vs CMYK
+ * process: spot for up to `maxSpotColors` flat colours, process above that
+ * or for gradients, fades and photos.
+ */
+export function recommendMethod(art, options = DEFAULT_OPTIONS, rules = PREFLIGHT_RULES) {
+  const max = rules.colorModes.maxSpotColors;
   const reasons = [];
-  const alternatives = [];
-  const special = options.specialInks || options.exactPantone;
-  const small =
-    !art.contentSize.fullBleed &&
-    art.contentSize.length <= m.directScreenMax.length &&
-    art.contentSize.width <= m.directScreenMax.width;
+  let colorMode;
+  if (art.hasGradients) {
+    colorMode = 'process';
+    reasons.push('The art has gradients, fades or photo detail, which need CMYK process colour.');
+  } else if (art.colors > max) {
+    colorMode = 'process';
+    reasons.push(`The art uses about ${art.colors} colours. More than ${max} spot colours should be printed as CMYK process.`);
+  } else {
+    colorMode = 'spot';
+    reasons.push(`The art uses ${art.colors} flat colour${art.colors === 1 ? '' : 's'} (${max} or fewer), so spot colours give the cleanest, most consistent result. Specify each as a Pantone Solid Coated swatch.`);
+    if (art.background && art.background !== 'transparent' && !art.contentSize.fullBleed) {
+      reasons.push('The plain background around the graphic is counted separately: leave it as bare wood, or pick a stocked background colour.');
+    }
+  }
+  reasons.push('Printed as a digital heat transfer, the way most deck art is best reproduced.');
+  const extras = options.extras ?? {};
+  const screenExtras = Object.values(EXTRAS).filter((e) => e.needsScreen && extras[e.id]);
+  const notes = [];
+  if (screenExtras.length) {
+    notes.push(`${screenExtras.map((e) => e.name).join(' and ')} ${screenExtras.length === 1 ? 'needs' : 'need'} a screen-printed layer combined with the print. Expect bigger minimums and extra cost. A rep confirms it.`);
+  }
+  return { method: rules.methods.recommend, colorMode, colorModeName: COLOR_MODES[colorMode].name, reasons, notes, combined: screenExtras.length > 0 };
+}
 
-  if (art.hasGradients && special) {
-    reasons.push('The art has gradients or photo detail, which need digital, but metallic, fluorescent or exact Pantone inks need screen printing.');
-    reasons.push('That means combining methods, which has bigger minimums and extra cost. Talk to a rep.');
-    return { method: 'digital', combined: true, reasons, alternatives: [{ method: 'screenTransfer', why: 'For the specialty ink layer.' }] };
+function colorModeCheck(mode, art, rules) {
+  const max = rules.colorModes.maxSpotColors;
+  const base = { id: 'color-count', title: `Colours: ${COLOR_MODES[mode].name}`, source: 'Printing 101, Artwork Info' };
+  if (mode === 'spot') {
+    if (art.hasGradients) return { ...base, status: 'fail', detail: 'Spot colours are flat, so gradients, fades and shading can\'t be printed with them.', fix: 'Switch to CMYK process, or redraw the art in flat colours.' };
+    if (art.colors > max) return { ...base, status: 'warn', detail: `About ${art.colors} colours found. More than ${max} spot colours should go to CMYK process.`, fix: `Reduce to ${max} colours, or switch to CMYK process.` };
+    return { ...base, status: 'pass', detail: `${art.colors} flat colour${art.colors === 1 ? '' : 's'}. Name each as a Pantone Solid Coated swatch, or it will be converted to the closest one.` };
   }
-  if (small && art.colors <= m.directScreenMaxColors && !art.hasGradients) {
-    reasons.push(`A small ${art.colors}-colour graphic (${art.contentSize.width.toFixed(1)}" x ${art.contentSize.length.toFixed(1)}") fits inside the ${m.directScreenMax.width}" x ${m.directScreenMax.length}" direct screen area between the truck holes.`);
-    if (art.background && art.background !== 'transparent') reasons.push('The plain background is left as bare wood, or printed as one of the stocked background colours.');
-    alternatives.push({ method: 'digital', why: 'Cheaper for very small runs, no screen setup fee.' });
-    return { method: 'directScreen', reasons, alternatives };
+  if (!art.hasGradients && art.colors <= max) {
+    return { ...base, status: 'info', detail: `Only ${art.colors} flat colour${art.colors === 1 ? '' : 's'}: spot colours would give cleaner, more consistent colour.` };
   }
-  if (!art.hasGradients && (special || (art.colors <= m.screenTransferBestColors && options.quantity >= m.screenTransferMinQty) || (art.colors <= m.screenTransferMaxColors && options.quantity >= m.screenTransferManyColorsMinQty))) {
-    if (special) reasons.push('Metallic, specialty or exact Pantone colours are only possible with screen printing.');
-    reasons.push(`${art.colors} solid colour${art.colors === 1 ? '' : 's'} with no gradients means ${art.colors} screen${art.colors === 1 ? '' : 's'}${options.quantity ? `, which pays off at ${options.quantity} decks` : ''}.`);
-    alternatives.push({ method: 'digital', why: 'No setup fees, close (not exact) Pantone matching.' });
-    return { method: 'screenTransfer', reasons, alternatives };
-  }
-  if (art.hasGradients) reasons.push('Gradients, fades or photo detail can only be reproduced with a digital print.');
-  else if (art.colors > m.screenTransferBestColors) reasons.push(`${art.colors} colours would need ${art.colors}+ screens. Digital is usually cheaper unless you're ordering hundreds.`);
-  else reasons.push(`At ${options.quantity} decks, screen setup fees cost more than they save. Digital has no setup fee.`);
-  if (!art.hasGradients && art.colors <= m.screenTransferMaxColors) {
-    alternatives.push({ method: 'screenTransfer', why: `Worth it for exact Pantone colour or ${art.colors <= 2 ? m.screenTransferMinQty : m.screenTransferManyColorsMinQty}+ decks.` });
-  }
-  return { method: 'digital', reasons, alternatives };
+  return { ...base, status: 'pass', detail: 'CMYK process handles any number of colours, gradients and photos.' };
 }
 
 function methodChecks(method, art, options, rules) {
   const m = rules.methods;
   const out = [];
-  const base = { id: 'method-fit', title: `Works with ${PRINT_METHODS[method].name.toLowerCase()}`, source: 'Skateboard Manufacturing, print options' };
+  const base = { id: 'method-fit', title: `Works with ${PRINT_METHODS[method].name.toLowerCase()}`, source: 'Deck Printing Options' };
   if (method === 'directScreen') {
     if (art.contentSize.fullBleed || art.contentSize.length > m.directScreenMax.length || art.contentSize.width > m.directScreenMax.width) {
-      out.push({ ...base, status: 'fail', detail: `Direct screen prints are limited to ${m.directScreenMax.width}" x ${m.directScreenMax.length}" between the truck holes. This art covers ${art.contentSize.width.toFixed(1)}" x ${art.contentSize.length.toFixed(1)}".`, fix: 'Use a heat transfer for full-deck art.' });
+      out.push({ ...base, status: 'fail', detail: `Direct screen prints are limited to ${m.directScreenMax.width}" x ${m.directScreenMax.length}" between the truck holes. This art covers ${art.contentSize.width.toFixed(1)}" x ${art.contentSize.length.toFixed(1)}".`, fix: 'Use a digital heat transfer for full-deck art.' });
     } else if (art.colors > m.directScreenMaxColors || art.hasGradients) {
-      out.push({ ...base, status: 'warn', detail: 'Direct screen works best for one or two solid colours without fine detail.', fix: 'Simplify to 1-2 solid colours or switch to a digital transfer.' });
+      out.push({ ...base, status: 'warn', detail: 'Direct screen works best for one or two solid colours without fine detail.', fix: 'Simplify to 1-2 solid colours or use a digital heat transfer.' });
     } else out.push({ ...base, status: 'pass', detail: 'Small, simple graphic that suits direct screen.' });
   } else if (method === 'screenTransfer') {
     if (art.hasGradients) {
-      out.push({ ...base, status: 'fail', detail: 'Screen printing can\'t reproduce gradients, fades, shading or photos.', fix: 'Use a digital transfer, or redraw the art in solid colours.' });
+      out.push({ ...base, status: 'fail', detail: 'Screen printing can\'t reproduce gradients, fades, shading or photos.', fix: 'Use a digital heat transfer, or redraw the art in solid colours.' });
     } else if (art.colors > m.screenTransferBestColors) {
-      out.push({ ...base, status: 'warn', detail: `${art.colors} colours means ${art.colors} screens and setup fees. Screen works best with 1-2 colours.`, fix: 'Reduce colours, or use a digital transfer.' });
-    } else out.push({ ...base, status: 'pass', detail: `${art.colors} solid colour${art.colors === 1 ? '' : 's'}, a good fit for screen printing.` });
+      out.push({ ...base, status: 'warn', detail: `${art.colors} colours means ${art.colors} screens and setup fees. Screen works best with 1-2 solid colours.`, fix: 'Reduce colours, or use a digital heat transfer.' });
+    } else out.push({ ...base, status: 'pass', detail: `${art.colors} solid colour${art.colors === 1 ? '' : 's'}, which suits a screen-printed transfer.` });
   } else {
-    if (options.specialInks) out.push({ ...base, status: 'fail', detail: 'Digital printing can\'t do metallic, pearlescent, fluorescent or glow inks.', fix: 'Choose screen-printed transfer for those inks.' });
-    else if (options.exactPantone) out.push({ ...base, status: 'warn', detail: 'Digital matches Pantone colours closely but not exactly.', fix: 'Use screen printing if the colour must be exact.' });
-    else out.push({ ...base, status: 'pass', detail: 'Digital handles any number of colours and gradients.' });
+    out.push({ ...base, status: 'pass', detail: 'Digital handles any number of colours, gradients and photos.' });
   }
   if (options.quantity < m.orderMinimum) {
     out.push({ id: 'quantity', title: 'Order quantity', status: 'info', source: 'Skateboard Manufacturing', detail: `Production orders start at ${m.orderMinimum} decks. A one-off sample deck is available.` });
@@ -408,8 +431,31 @@ function methodChecks(method, art, options, rules) {
   return out;
 }
 
-function finishCheck(method, options) {
+function optionChecks(method, art, options) {
+  const out = [];
+  const extras = options.extras ?? {};
+  const screenExtras = Object.values(EXTRAS).filter((e) => e.needsScreen && extras[e.id]);
+  if (screenExtras.length && method === 'digital') {
+    out.push({ id: 'extras', title: 'Specialty inks and foil', status: 'warn', source: 'Artwork Info, Skateboard Manufacturing', detail: `${screenExtras.map((e) => e.name).join(' and ')} can't be printed digitally, so they're added as a screen-printed layer. That combines methods, with bigger minimums and extra cost.`, fix: 'A rep confirms this before production. Put the specialty colour on its own layer in your file.' });
+  }
+  if (extras.woodBurn) out.push({ id: 'wood-burn', title: 'Wood burn', status: 'info', source: 'Skateboard Manufacturing', detail: 'Wood burn is arranged through a rep.' });
+  if (options.veneer && options.veneer !== 'maple') out.push({ id: 'veneer', title: 'Veneer', status: 'info', source: 'Skateboard Manufacturing', detail: 'Coloured veneers and bamboo are available through a rep.' });
+  if (options.background && options.background !== 'none') {
+    const bg = BACKGROUNDS[options.background]?.name ?? options.background;
+    if (art.contentSize.fullBleed && options.finish === 'regular') {
+      out.push({ id: 'background', title: `Background colour: ${bg}`, status: 'warn', source: 'Skateboard Manufacturing', detail: 'The artwork covers the whole deck with a white underlay, so the background colour won\'t show.', fix: 'Use a background colour with a small graphic, or choose the Transparent or Knockout finish.' });
+    } else {
+      out.push({ id: 'background', title: `Background colour: ${bg}`, status: 'pass', detail: 'The stocked background colour shows wherever the artwork is empty.', source: 'Skateboard Manufacturing' });
+    }
+  }
+  return out;
+}
+
+function finishCheck(method, options, art) {
   const base = { id: 'finish', title: `Finish: ${FINISHES[options.finish].name}`, source: 'Skateboard Manufacturing, print options' };
+  if (options.finish === 'knockout' && Array.isArray(art?.background)) {
+    return { ...base, status: method === 'digital' ? 'warn' : 'info', detail: `The plain background colour in your file (#${art.background.map((v) => v.toString(16).padStart(2, '0')).join('')}) is treated as bare wood.${method === 'digital' ? ' Knockout is usually screen printed with high minimums; digital knockout has limitations.' : ''}`, fix: 'For exact control, export the art with a transparent background.' };
+  }
   if (options.finish === 'knockout' && method === 'digital') {
     return { ...base, status: 'warn', detail: 'Knockout is usually screen printed with high minimums. Digital knockout is possible but has many limitations.', fix: 'Confirm with a rep, or use the Regular or Transparent finish.' };
   }
@@ -451,4 +497,36 @@ export function distanceGrid(shape, cell = 0.0625) {
   };
   gridCache.set(key, grid);
   return grid;
+}
+
+/**
+ * Top print review. [PD] Top prints are direct screen printed: small 1-2
+ * colour graphics, at most 14" x 7.5" between the truck holes.
+ * The top art is fitted inside that box, centered on the deck.
+ */
+export function runTopPrintPreflight({ meta, analysis }, rules = PREFLIGHT_RULES) {
+  const m = rules.methods;
+  const box = m.directScreenMax;
+  const k = Math.min(box.width / meta.pixelWidth, box.length / meta.pixelHeight);
+  const dpi = 1 / k;
+  const checks = [];
+  const base = { source: 'Deck Printing Options' };
+  checks.push(
+    dpi >= rules.resolution.passDpi || meta.vector
+      ? { ...base, id: 'top-resolution', title: 'Top print resolution', status: 'pass', detail: meta.vector ? 'Vector art.' : `${Math.round(dpi)} dpi at print size.` }
+      : { ...base, id: 'top-resolution', title: 'Top print resolution', status: dpi >= rules.resolution.failDpi ? 'warn' : 'fail', detail: `${Math.round(dpi)} dpi at print size.`, fix: 'Upload vector art or a 300 dpi file.' },
+  );
+  const pal = palette(analysis, rules.complexity.paletteTolerance, rules.complexity.paletteCoverage);
+  const bounds = contentBounds(analysis);
+  const colors = Math.max(1, pal.count - (bounds.background && bounds.background !== 'transparent' ? 1 : 0));
+  const grad = gradientShare(analysis) > rules.complexity.gradientShare;
+  checks.push(
+    grad
+      ? { ...base, id: 'top-colors', title: 'Top print colours', status: 'fail', detail: 'Top prints are screen printed, so gradients, shading and photos can\'t be reproduced.', fix: 'Use 1-2 flat colours.' }
+      : colors > m.directScreenMaxColors
+        ? { ...base, id: 'top-colors', title: 'Top print colours', status: 'warn', detail: `About ${colors} colours. Top prints work best with 1-2 solid colours.`, fix: 'Reduce to 1-2 flat colours.' }
+        : { ...base, id: 'top-colors', title: 'Top print colours', status: 'pass', detail: `${colors} solid colour${colors === 1 ? '' : 's'}.` },
+  );
+  checks.push({ ...base, id: 'top-size', title: 'Top print size', status: 'info', detail: `Fitted inside the ${box.width}" x ${box.length}" area between the truck holes (${(meta.pixelWidth * k).toFixed(1)}" x ${(meta.pixelHeight * k).toFixed(1)}").` });
+  return { checks, box, inchesPerPixel: k, artWidth: meta.pixelWidth * k, artLength: meta.pixelHeight * k };
 }

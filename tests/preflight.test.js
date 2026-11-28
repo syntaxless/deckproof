@@ -17,7 +17,7 @@ function makeImg(w, h, fn) {
   return { width: w, height: h, data };
 }
 
-const shape = getShape('mellow-8.0');
+const shape = getShape('std-8', 'mellow');
 const meta = (w, h, extra = {}) => ({ fileName: 'art.png', mime: 'image/png', bytes: 1e6, pixelWidth: w, pixelHeight: h, colorSpace: 'rgb', ...extra });
 const status = (r, id) => r.checks.find((c) => c.id === id)?.status;
 
@@ -41,8 +41,22 @@ describe('shape catalog', () => {
       for (const [x, y] of truckHolePositions(s)) expect(signedDistanceToEdge(s, x, y)).toBeGreaterThan(0.5);
     }
   });
-  it('uses the 9" x 34" full bleed canvas for standard decks 8.5" and under', () => {
-    for (const s of SHAPES.filter((s) => s.family === 'Popsicle')) expect(s.bleed).toEqual({ width: 9, length: 34 });
+  it('uses the 9" x 34" artboard for standard decks 8.5" and under and the cruisers', () => {
+    for (const s of SHAPES.filter((s) => (['Standard', 'Mini'].includes(s.family) && s.width <= 8.5) || s.family === 'Cruiser')) expect(s.bleed).toEqual({ width: 9, length: 34 });
+  });
+  it('has every shape with a template on Point\'s template page', () => {
+    expect(SHAPES).toHaveLength(22);
+    const ids = SHAPES.map((s) => s.id);
+    for (const id of ['std-7.25', 'std-7.5', 'std-8.5', 'std-9', 'cruiser-6.00', 'cruiser-7.44', 'os-pig-10', 'os-fish-9.75', 'pintail-36', 'pintail-46']) expect(ids).toContain(id);
+  });
+  it('applies concave options', () => {
+    expect(getShape('std-8', 'steep').concave).toBeGreaterThan(getShape('std-8', 'mellow').concave);
+    expect(getShape('std-8', 'pintail').concaveId).toBe('mellow'); // not offered -> default
+  });
+  it('cuts the fish tail notch into the outline', () => {
+    const fish = getShape('os-fish-9.75');
+    expect(signedDistanceToEdge(fish, 0, -fish.length / 2 + 0.3)).toBeLessThan(0); // inside the notch = off the deck
+    expect(signedDistanceToEdge(fish, 3, -fish.length / 2 + 0.3)).toBeGreaterThan(0);
   });
 });
 
@@ -140,35 +154,48 @@ describe('preflight', () => {
   });
 });
 
-describe('print method recommendation', () => {
+describe('recommendation: spot vs CMYK process, never screen', () => {
   const twoColorFull = makeImg(225, 850, (x, y) => (y < 425 ? [0, 0, 0] : [230, 30, 30]));
   const smallLogo = makeImg(225, 850, (x, y) => (Math.hypot(x - 112, y - 425) < 50 ? [0, 0, 0] : [255, 255, 255]));
+  const sixColor = makeImg(225, 850, (x, y) => [[0, 0, 0], [230, 30, 30], [30, 160, 60], [20, 60, 200], [250, 220, 0], [240, 240, 240]][Math.floor(y / 142)]);
 
-  it('small 1-2 colour graphic -> direct screen', () => {
-    const r = runPreflight({ meta: meta(2700, 10200), analysis: smallLogo, shape });
-    expect(r.stats.colors).toBeLessThanOrEqual(2);
-    expect(r.recommendation.method).toBe('directScreen');
+  it('always recommends digital heat transfer', () => {
+    for (const art of [twoColorFull, smallLogo, sixColor, gradientArt]) {
+      for (const quantity of [1, 25, 500]) {
+        expect(runPreflight({ meta: meta(2700, 10200), analysis: art, shape, options: { quantity } }).recommendation.method).toBe('digital');
+      }
+    }
   });
-  it('full-bleed 2 colours: screen transfer at volume, digital for small runs', () => {
-    expect(runPreflight({ meta: meta(2700, 10200), analysis: twoColorFull, shape, options: { quantity: 200 } }).recommendation.method).toBe('screenTransfer');
-    expect(runPreflight({ meta: meta(2700, 10200), analysis: twoColorFull, shape, options: { quantity: 25 } }).recommendation.method).toBe('digital');
+  it('spot colours for 4 or fewer flat colours', () => {
+    const r = runPreflight({ meta: meta(2700, 10200), analysis: twoColorFull, shape });
+    expect(r.recommendation.colorMode).toBe('spot');
+    expect(status(r, 'color-count')).toBe('pass');
   });
-  it('specialty ink forces screen; with gradients it needs combined methods', () => {
-    expect(runPreflight({ meta: meta(2700, 10200), analysis: twoColorFull, shape, options: { specialInks: true } }).recommendation.method).toBe('screenTransfer');
-    const r = runPreflight({ meta: meta(2700, 10200), analysis: gradientArt, shape, options: { specialInks: true } });
+  it('CMYK process above 4 colours or with gradients', () => {
+    expect(runPreflight({ meta: meta(2700, 10200), analysis: sixColor, shape }).recommendation.colorMode).toBe('process');
+    expect(runPreflight({ meta: meta(2700, 10200), analysis: gradientArt, shape }).recommendation.colorMode).toBe('process');
+  });
+  it('flags spot colours chosen for art that needs process', () => {
+    expect(status(runPreflight({ meta: meta(2700, 10200), analysis: gradientArt, shape, options: { colorMode: 'spot' } }), 'color-count')).toBe('fail');
+    expect(status(runPreflight({ meta: meta(2700, 10200), analysis: sixColor, shape, options: { colorMode: 'spot' } }), 'color-count')).toBe('warn');
+  });
+  it('specialty inks add a combined screen layer and a warning', () => {
+    const r = runPreflight({ meta: meta(2700, 10200), analysis: twoColorFull, shape, options: { extras: { metallic: true } } });
     expect(r.recommendation.combined).toBe(true);
+    expect(status(r, 'extras')).toBe('warn');
   });
-  it('flags gradients as incompatible with screen printing', () => {
-    const r = runPreflight({ meta: meta(2700, 10200), analysis: gradientArt, shape, options: { method: 'screenTransfer' } });
-    expect(status(r, 'method-fit')).toBe('fail');
+  it('screen methods still check their limits when an artist picks them', () => {
+    expect(status(runPreflight({ meta: meta(2700, 10200), analysis: gradientArt, shape, options: { method: 'screenTransfer' } }), 'method-fit')).toBe('fail');
+    expect(status(runPreflight({ meta: meta(2700, 10200), analysis: twoColorFull, shape, options: { method: 'directScreen' } }), 'method-fit')).toBe('fail');
+    expect(status(runPreflight({ meta: meta(2700, 10200), analysis: smallLogo, shape, options: { method: 'directScreen' } }), 'method-fit')).toBe('pass');
   });
-  it('flags full-bleed art for direct screen', () => {
-    const r = runPreflight({ meta: meta(2700, 10200), analysis: twoColorFull, shape, options: { method: 'directScreen' } });
-    expect(status(r, 'method-fit')).toBe('fail');
+  it('warns when a background colour is hidden under full-bleed art', () => {
+    const r = runPreflight({ meta: meta(2700, 10200), analysis: twoColorFull, shape, options: { background: 'black' } });
+    expect(status(r, 'background')).toBe('warn');
   });
   it('recommendMethod is usable on its own', () => {
-    const rec = recommendMethod({ colors: 6, hasGradients: false, contentSize: { fullBleed: true, width: 9, length: 34 } }, { quantity: 25 });
-    expect(rec.method).toBe('digital');
+    expect(recommendMethod({ colors: 6, hasGradients: false, contentSize: { fullBleed: true } }).colorMode).toBe('process');
+    expect(recommendMethod({ colors: 4, hasGradients: false, contentSize: { fullBleed: true } }).colorMode).toBe('spot');
   });
 });
 

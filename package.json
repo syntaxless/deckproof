@@ -9,6 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "fflate": "^0.8.2",
     "three": "^0.170.0",
     "utif2": "^4.1.0"
   },

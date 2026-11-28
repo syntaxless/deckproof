@@ -7,7 +7,7 @@ import { outlinePolygon, truckHolePositions, TRUCK_HOLE_PATTERNS } from '../conf
 import { PREFLIGHT_RULES } from '../config/preflight-rules.js';
 import { composeBottom } from '../render/textures.js';
 
-export function drawFlatProof(canvas, { art, shape, placement, finish, report, method, showHotspots = true }) {
+export function drawFlatProof(canvas, { art, shape, placement, finish, background = null, knockoutColor = null, report, method, showHotspots = true }) {
   const bw = shape.bleed.width;
   const bl = shape.bleed.length;
   const H = 1400;
@@ -15,7 +15,7 @@ export function drawFlatProof(canvas, { art, shape, placement, finish, report, m
   canvas.width = Math.round(bw * ppi);
   canvas.height = H;
   const ctx = canvas.getContext('2d');
-  ctx.drawImage(composeBottom({ art, shape, placement, finish, height: H, holes: false }), 0, 0);
+  ctx.drawImage(composeBottom({ art, shape, placement, finish, background, knockoutColor, height: H, holes: false }), 0, 0);
 
   const toPx = ([x, y]) => [canvas.width / 2 + x * ppi, H / 2 - y * ppi];
   const path = (pts) => {
