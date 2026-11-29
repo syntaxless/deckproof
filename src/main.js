@@ -368,7 +368,7 @@ $('#order-form').addEventListener('submit', async (e) => {
     $('#order-done').hidden = false;
     $('#order-done').innerHTML =
       result.mode === 'sent'
-        ? `<h2>Order sent</h2><p>Reference: <b>${esc(result.reference ?? 'pending')}</b>. ${esc(ORDER_CONFIG.contactNote.replace('{rep}', currentBrand().rep))}</p><div class="dialog-actions"><button class="primary" id="order-close">Done</button></div>`
+        ? `<h2>Order sent</h2><p>Reference: <b>${esc(result.reference ?? 'pending')}</b>. ${esc(ORDER_CONFIG.contactNote.replace('{aRep}', currentBrand().aRep))}</p><div class="dialog-actions"><button class="primary" id="order-close">Done</button></div>`
         : `<h2>Order package ready</h2><p>Online ordering isn't connected yet, so your order package (<b>${esc(result.fileName)}</b>) has been downloaded. It holds your artwork, proofs, deck and print specs, and the review. Send it to your ${esc(currentBrand().rep)}.</p><div class="dialog-actions"><button class="primary" id="order-close">Done</button></div>`;
     $('#order-close').addEventListener('click', () => dialog.close());
   } catch (err) {
