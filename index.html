@@ -44,9 +44,9 @@
         <section>
           <h2><span>01</span> Artwork</h2>
           <label id="dropzone" class="dropzone">
-            <input id="file" type="file" accept=".jpg,.jpeg,.png,.tif,.tiff,.svg,.webp,.ai,.eps,.pdf" hidden />
+            <input id="file" type="file" accept=".jpg,.jpeg,.png,.tif,.tiff,.psd,.psb,.pdf,.ai,.svg,.webp,.eps" hidden />
             <strong>Drop bottom artwork here</strong>
-            <span>or click to choose. TIFF, JPEG, PNG or SVG. 300 dpi, CMYK, built on the deck's template.</span>
+            <span>or click to choose. PDF/X-4, AI, PSD/PSB, TIFF, PNG, JPEG or SVG. Spot colour separations are read from PDF, PSD and TIFF. 300 dpi, built on the deck's template.</span>
           </label>
           <div class="samples">
             <span>Or try:</span>
@@ -54,6 +54,7 @@
             <button data-sample="logo">2-colour logo</button>
             <button data-sample="problem">Art with problems</button>
           </div>
+          <p class="guide-link small"><a id="guide-link" href="guide.html" target="_blank" rel="noopener">Artwork guide and example files</a></p>
           <div id="file-info" class="file-info" hidden></div>
           <div class="row" id="art-tools" hidden>
             <button id="rotate" class="ghost small">Rotate 90°</button>
@@ -75,6 +76,11 @@
             <label class="field">Plies <select id="plies"></select></label>
           </div>
           <div id="shape-spec" class="spec"></div>
+          <form id="shape-code" class="shape-code">
+            <label for="shape-code-input">Have a shape code? <span class="muted">For your own private shapes.</span></label>
+            <div class="row"><input id="shape-code-input" autocomplete="off" spellcheck="false" placeholder="Shape code" /><button type="submit" class="ghost small">Unlock</button></div>
+            <p id="shape-code-msg" class="small muted" hidden></p>
+          </form>
         </section>
 
         <section>
@@ -134,6 +140,7 @@
             <li><i class="dash" style="border-color:#ff3df2"></i>Bleed: art must reach here</li>
             <li><i class="dash" style="border-color:#3dff7a"></i>Safe area: keep text inside</li>
             <li><i style="background:#ff2828"></i>Detail at risk of trimming</li>
+            <li class="legend-knockout"><i style="background:repeating-conic-gradient(#d6d6d6 0 25%, #fff 0 50%) 0 0 / 8px 8px"></i>Knockout: no ink, bare wood</li>
           </ul>
         </div>
         <div class="stage-foot">
@@ -161,6 +168,8 @@
           <label class="field">Email <input name="email" type="email" autocomplete="email" required /></label>
           <label class="field">Company or brand <input name="company" autocomplete="organization" /></label>
           <label class="field">Phone <input name="phone" type="tel" autocomplete="tel" /></label>
+          <label class="field">Website <input name="website" type="url" autocomplete="url" placeholder="https://" /></label>
+          <label class="field" id="rep-field">Your rep <select name="rep" id="rep-select"></select></label>
         </div>
         <label class="field">Notes for production <textarea name="notes" rows="3"></textarea></label>
         <label class="check"><input name="approve" type="checkbox" required /> I've checked the proof and the review, and I approve this artwork.</label>

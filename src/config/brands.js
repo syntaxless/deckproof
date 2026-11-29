@@ -6,6 +6,11 @@
  *   2. the site's hostname, matched against `hosts` below
  *   3. VITE_BRAND from the build environment (.env), defaulting to point
  *
+ * reps: the sales reps a customer can pick on the order form, e.g.
+ *   [{ id: 'sam', name: 'Sam Lee', email: 'sam@example.com' }]. Empty shows
+ *   "Not sure / no rep yet" only, and the rep is assigned after ordering.
+ * maxUploadMB: largest artwork file accepted.
+ *
  * Colours and fonts live in src/ui/theme-<id>.css. Logos go in
  * public/brand/<id>/logo.svg (the white version, for the coloured top bar).
  */
@@ -17,6 +22,8 @@ export const BRANDS = {
     aRep: 'A Point rep',
     logo: '/brand/point/logo.svg',
     hosts: [],
+    reps: [],
+    maxUploadMB: 200,
   },
   apex: {
     id: 'apex',
@@ -25,6 +32,8 @@ export const BRANDS = {
     aRep: 'An Apex rep',
     logo: '/brand/apex/logo.svg',
     hosts: [],
+    reps: [],
+    maxUploadMB: 250,
   },
   // Summit covers the middle ground: runs bigger than Point's small, quick
   // orders and smaller than Apex's large, slower ones. No branding yet, so it
@@ -36,6 +45,8 @@ export const BRANDS = {
     aRep: 'A Summit rep',
     logo: '/brand/summit/logo.svg',
     hosts: [],
+    reps: [],
+    maxUploadMB: 250,
   },
 };
 

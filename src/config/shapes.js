@@ -185,6 +185,29 @@ export function resolveShape(base, concaveId, plies) {
 
 export const SHAPES = BASE_SHAPES.map((s) => resolveShape(s));
 
+/**
+ * Add a customer's private shapes (unlocked with a shape code). Each entry is
+ * either a full shape like the ones above, or a shorthand
+ * { type: 'standard', width, ...options } using the standard() helper.
+ * Returns the resolved shapes that were added.
+ */
+export function addPrivateShapes(entries, groupName = 'Private') {
+  const added = [];
+  for (const e of entries) {
+    const base = e.type === 'standard' ? { ...standard(e.width, e), ...(e.id ? { id: e.id } : {}) } : { ...e };
+    base.id = base.id?.startsWith('private-') ? base.id : `private-${base.id ?? base.name}`;
+    base.family = groupName;
+    base.private = true;
+    if (BASE_SHAPES.some((s) => s.id === base.id)) continue;
+    BASE_SHAPES.push(base);
+    const resolved = resolveShape(base);
+    SHAPES.push(resolved);
+    added.push(resolved);
+  }
+  if (added.length && !SHAPE_FAMILIES.includes(groupName)) SHAPE_FAMILIES.push(groupName);
+  return added;
+}
+
 export function getShape(id, concaveId, plies) {
   const base = BASE_SHAPES.find((s) => s.id === id) ?? BASE_SHAPES[5];
   return resolveShape(base, concaveId, plies);

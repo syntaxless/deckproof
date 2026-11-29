@@ -93,7 +93,7 @@ function knockOutBackground(art, rgb, tolerance = 40) {
   return c;
 }
 
-export function composeBottom({ art, shape, placement, finish = 'regular', height = 4096, holes = true, background = null, knockoutColor = null }) {
+export function composeBottom({ art, shape, placement, finish = 'regular', height = 4096, holes = true, background = null, knockoutColor = null, emptyAs = 'wood' }) {
   const bw = shape.bleed.width;
   const bl = shape.bleed.length;
   const ppi = height / bl;
@@ -101,7 +101,16 @@ export function composeBottom({ art, shape, placement, finish = 'regular', heigh
   c.width = Math.round(bw * ppi);
   c.height = height;
   const ctx = c.getContext('2d');
-  ctx.drawImage(makeWoodCanvas(256, 1024), 0, 0, c.width, c.height);
+  if (emptyAs === 'checker' && finish === 'knockout' && !background) {
+    // Flat proof: show "no ink" as a checkerboard, the way design apps do.
+    const s = Math.max(6, Math.round(ppi * 0.25));
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#d6d6d6';
+    for (let y = 0; y < c.height; y += s) for (let x = ((y / s) % 2) * s; x < c.width; x += s * 2) ctx.fillRect(x, y, s, s);
+  } else {
+    ctx.drawImage(makeWoodCanvas(256, 1024), 0, 0, c.width, c.height);
+  }
   if (background) {
     // Stocked background pass colour, printed under the graphic.
     ctx.fillStyle = background;

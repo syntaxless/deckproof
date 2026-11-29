@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Artwork Guide</title>
+    <script>
+      // Pick the brand before styles apply. Keep in step with pickBrand() in src/config/brands.js.
+      (function () {
+        var brands = { point: [], apex: [], summit: [] }; // hostnames per brand, mirrored from BRANDS[].hosts
+        var q = new URLSearchParams(location.search).get('brand');
+        var b = brands[q] ? q : null;
+        if (!b) for (var k in brands) if (brands[k].some(function (h) { return location.hostname === h || location.hostname.endsWith('.' + h); })) b = k;
+        if (!b) b = brands['%VITE_BRAND%'] ? '%VITE_BRAND%' : 'point';
+        document.documentElement.dataset.brand = b;
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Permanent+Marker&family=Bungee&display=swap" />
+    <link rel="stylesheet" href="/src/ui/theme-point.css" />
+    <link rel="stylesheet" href="/src/ui/theme-apex.css" />
+    <link rel="stylesheet" href="/src/ui/theme-summit.css" />
+    <link rel="stylesheet" href="/src/ui/styles.css" />
+    <link rel="stylesheet" href="/src/ui/brand.css" />
+  </head>
+  <body class="guide-page">
+    <header class="topbar">
+      <div class="brand">
+        <img class="logo logo-point" src="/brand/point/logo.svg" alt="Point Distribution" hidden onload="this.hidden=false" />
+        <img class="logo logo-apex" src="/brand/apex/logo.svg" alt="Apex Laminates" hidden onload="this.hidden=false" />
+        <img class="logo logo-summit" src="/brand/summit/logo.svg" alt="Summit" hidden onload="this.hidden=false" />
+        <span class="mark">DECK PROOF</span><span class="sub">Artwork guide and example files</span>
+      </div>
+      <div class="top-actions"><a class="button primary" id="back" href="./">Check my artwork</a></div>
+    </header>
+    <main class="guide">
+      <section>
+        <h2><span>01</span> Example files</h2>
+        <p>Correctly set-up files you can open to see how artboards, inks and layers are built. Each one passes the checks in Deck Proof.</p>
+        <p><a class="button primary" href="/examples/deck-proof-example-files.zip" download>Download example files (zip, 0.3 MB)</a></p>
+        <ul>
+          <li><b>spot-pdfx4-9x34.pdf</b>: PDF/X-4 with Pantone spot swatches (PANTONE 186 C, black, white).</li>
+          <li><b>spot-channels-9x34.psd</b>: Photoshop file with one spot channel per ink.</li>
+          <li><b>spot-layers-9x34.psd</b>: Photoshop file with one layer per ink, named after its Pantone colour.</li>
+          <li><b>spot-channels-9x34.tif</b>: TIFF with spot channels.</li>
+        </ul>
+        <p class="muted">Start your own art from the deck's template, at 100% size.</p>
+      </section>
+
+      <section>
+        <h2><span>02</span> Which colours: CMYK or spot</h2>
+        <p><b>CMYK process</b> prints any number of colours, gradients, fades and photos. Use it when the art has more than 4 colours or any shading. Pantone colours in a CMYK file are matched as closely as CMYK allows.</p>
+        <p><b>Spot colours</b> print each colour as its own exact Pantone ink. Use them for 4 or fewer flat colours, like logos and type. Deck Proof recommends one or the other for every file.</p>
+      </section>
+
+      <section>
+        <h2><span>03</span> Files we accept</h2>
+        <table>
+          <tr><th>Format</th><th>Use it for</th></tr>
+          <tr><td>PDF/X-4</td><td>Preferred for vector art and spot colours. In Illustrator: Save As PDF, preset PDF/X-4:2008. AI files saved with "Create PDF Compatible File" also work.</td></tr>
+          <tr><td>PSD / PSB</td><td>Photoshop art, CMYK. Spot colours as spot channels or one layer per ink. Save with Maximize Compatibility on.</td></tr>
+          <tr><td>TIFF</td><td>Flattened CMYK art, or spot colours as spot channels (save with Spot Colors on).</td></tr>
+          <tr><td>PNG, JPEG</td><td>Fine for CMYK art. They can't hold spot colours, so flat colours are matched to the nearest Pantone.</td></tr>
+        </table>
+        <p class="muted">Raster art: 300 ppi at full print size. Files up to <span id="max-mb">200</span> MB.</p>
+      </section>
+
+      <section>
+        <h2><span>04</span> Setting up spot colours</h2>
+        <h3>Illustrator</h3>
+        <ul>
+          <li>Use swatches from the PANTONE+ Solid Coated book, named like "PANTONE 186 C".</li>
+          <li>Keep each swatch's Color Type as Spot. Don't convert spots to process.</li>
+          <li>Delete unused swatches, convert text to outlines, then save as PDF/X-4.</li>
+        </ul>
+        <h3>Photoshop</h3>
+        <ul>
+          <li><b>Spot channels:</b> Channels panel, New Spot Channel, pick the Pantone colour. Name white ink "white".</li>
+          <li><b>Or one layer per ink:</b> name each layer after its Pantone colour ("Pantone 186c"), plus a "white" layer. "black" or "solid black" means PANTONE Black C. Groups and a layer named "Background" are ignored.</li>
+        </ul>
+        <p class="muted">Ink names aren't case-sensitive. "white", "Solid White" and "WHITE" all mean white ink.</p>
+      </section>
+
+      <section>
+        <h2><span>05</span> Knockout: letting the wood show</h2>
+        <p>Leave knockout areas <b>transparent</b>. Don't fill them with white, because white is printed as a colour. In PDFs, have no background box. In Photoshop, have no Background layer. In TIFFs, save transparency. JPEG can't be transparent. Then pick the Knockout finish. The flat template shows knockout areas as a checkerboard.</p>
+      </section>
+
+      <section>
+        <h2><span>06</span> Common mistakes</h2>
+        <ol>
+          <li><b>Template or guide layers left visible.</b> Deck outlines, truck holes, guides and info layers print if they're visible. Hide or delete them.</li>
+          <li><b>White background on a knockout design.</b> Delete it so the wood shows.</li>
+          <li><b>Art or text too close to the edge.</b> Keep important detail at least 1/4" inside the deck outline, and run background art 1/4" past it.</li>
+          <li><b>Wrong artboard size.</b> Build on the deck's template at 100%. Files must be within 1% of the template size.</li>
+          <li><b>Low-resolution images.</b> 300 ppi at full size. Enlarging a small image makes it soft, it doesn't add detail.</li>
+          <li><b>Live fonts.</b> Convert text to outlines so it prints as designed.</li>
+          <li><b>RGB colours.</b> Set up the document in CMYK; automatic conversion can shift bright colours.</li>
+          <li><b>Spot colour art set up as CMYK.</b> Use Pantone Solid Coated swatches set to Spot, or one layer per ink.</li>
+          <li><b>Sending a plain .ai file.</b> Save a PDF/X-4, or an .ai with PDF compatibility on.</li>
+        </ol>
+      </section>
+    </main>
+    <script type="module">
+      import { currentBrand } from '/src/config/brands.js';
+      document.getElementById('max-mb').textContent = currentBrand().maxUploadMB;
+      const q = new URLSearchParams(location.search).get('brand');
+      if (q) document.getElementById('back').href = './?brand=' + encodeURIComponent(q);
+    </script>
+  </body>
+</html>

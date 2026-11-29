@@ -34,6 +34,9 @@ Use the "Or try" buttons to load sample artwork: print-ready art, a 2-colour log
 | `src/analysis/preflight.js` | Runs the checks and recommends a method. Pure JS, no DOM. |
 | `src/analysis/metrics.js` | Image measurements: palette, gradients, sharpness, CMYK gamut estimate, content bounds. |
 | `src/analysis/decode.js` | Reads JPEG, PNG, TIFF (incl. CMYK) and SVG, plus colour mode and dpi from the file header. |
+| `src/analysis/separations.js`, `decodeProduction.js` | Production files: PSD/PSB (spot channels or Pantone-named layers), TIFF spot channels, PDF/X-4 and PDF-compatible AI (Separation inks, live fonts). |
+| `guide.html`, `public/examples/` | Artwork guide and the example files zip (rebuild with `node scripts/make-examples.mjs`). |
+| `src/config/privateShapes.js` | Private shapes unlocked by a shape code (add with `node scripts/add-private-shape.mjs`). |
 | `src/render/` | three.js deck model and textures. |
 | `src/ui/` | Report, flat proof, sample art, styles. |
 
@@ -45,7 +48,8 @@ Proof colours are approximate. A browser can't show CMYK print colour exactly.
 
 ## Known limits
 
-- AI, EPS, PDF and PSD files can't be previewed yet. The app asks for a raster or SVG export.
+- EPS files can't be previewed. AI files work when saved with PDF compatibility on.
+- PDF previews use page 1. Raster images inside a PDF aren't checked for resolution yet.
 - Deck lengths, wheelbases, kicks and the XL, old school and pintail artboards are estimates until the Illustrator templates are traced in. Shapes take an exact `outline` polygon for that.
 - The stocked background colours are a placeholder list.
 - Logos and licensed fonts (Gotham; Pricemart Sign, DDC Hardware, Proxima Nova) aren't added yet. Free stand-in fonts are used and the logo spot stays empty.

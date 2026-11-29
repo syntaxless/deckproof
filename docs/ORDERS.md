@@ -21,7 +21,8 @@ deck-order-<shape>-<date>.zip
 {
   "schemaVersion": 1,
   "createdAt": "2026-11-28T04:33:00.000Z",
-  "customer": { "name": "", "email": "", "company": "", "phone": "", "notes": "" },
+  "brand": "point",
+  "customer": { "name": "", "email": "", "company": "", "phone": "", "website": "", "rep": "", "notes": "" },
   "deck": { "shapeId": "std-8.25", "shapeName": "8.25\" Standard", "template": "8.25 Standard Deck",
             "concave": "Steep", "plies": 7, "width": 8.25, "length": 31.75, "wheelbase": 14.125,
             "dimensionsEstimated": true },

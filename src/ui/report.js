@@ -16,6 +16,11 @@ function checkList(checks) {
     .join('');
 }
 
+function inkList(sep) {
+  const rgb = (c) => `rgb(${c.map(Math.round).join(',')})`;
+  return `<ul class="inks">${sep.inks.map((i) => `<li data-kind="${i.kind}"><span class="ink-swatch${i.kind === 'white' ? ' white' : ''}" style="background:${rgb(i.rgb)}"></span><b>${esc(i.label)}</b>${i.name && i.label !== i.name ? `<span class="muted">${esc(i.name)}</span>` : ''}${i.coverage != null ? `<span class="muted">${i.coverage === 0 ? 'empty' : `${Math.max(1, Math.round(i.coverage * 100))}%`}</span>` : ''}</li>`).join('')}</ul>`;
+}
+
 export function renderReport(el, report, { shape, options, top, topReport }) {
   const allChecks = [...report.checks, ...(topReport?.checks ?? [])];
   const fails = allChecks.filter((c) => c.status === 'fail').length;
@@ -52,8 +57,8 @@ export function renderReport(el, report, { shape, options, top, topReport }) {
       ${rec.notes?.length ? `<div class="alt">${rec.notes.map(esc).join(' ')}</div>` : ''}
     </div>
 
-    <div class="stats">${Math.round(s.dpi)} dpi at print size · about ${s.colors} colour${s.colors === 1 ? '' : 's'}${s.totalColors > s.colors ? ' plus background' : ''}${s.gradientShare > 0.12 ? ', with gradients' : ''} · art covers ${s.contentSize.width.toFixed(1)}" x ${s.contentSize.length.toFixed(1)}"</div>
-    <div class="swatches">${s.palette.map((c) => `<span title="${c.hex} · ${(c.share * 100).toFixed(0)}%" style="background:${c.hex}"></span>`).join('')}</div>
+    <div class="stats">${s.vector ? 'Vector art' : `${Math.round(s.dpi)} dpi at print size`} · ${s.separations ? `${s.separations.inks.length} separated ink${s.separations.inks.length === 1 ? '' : 's'}` : `about ${s.colors} colour${s.colors === 1 ? '' : 's'}${s.totalColors > s.colors ? ' plus background' : ''}${s.gradientShare > 0.12 ? ', with gradients' : ''}`} · art covers ${s.contentSize.width.toFixed(1)}" x ${s.contentSize.length.toFixed(1)}"</div>
+    ${s.separations ? inkList(s.separations) : `<div class="swatches">${s.palette.map((c) => `<span title="${c.hex} · ${(c.share * 100).toFixed(0)}%" style="background:${c.hex}"></span>`).join('')}</div>`}
 
     <ul class="checks">${checkList(report.checks)}</ul>
     ${topReport ? `<h2 style="margin-top:18px">Top print</h2><ul class="checks">${checkList(topReport.checks)}</ul>` : top === 'topPrint' ? '<p class="muted small" style="margin-top:14px">Add top print artwork to review it.</p>' : ''}

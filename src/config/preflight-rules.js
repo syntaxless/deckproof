@@ -14,8 +14,13 @@ export const PREFLIGHT_RULES = {
     // screen printing but this version can't rasterize them in the browser.
     rasterAccepted: ['image/jpeg', 'image/png', 'image/tiff'],
     rasterTolerated: ['image/webp', 'image/gif', 'image/bmp'],
+    // Production files: layered Photoshop (PSD/PSB) and PDF, including
+    // PDF/X-4 and .ai files saved with PDF compatibility. Their spot colour
+    // separations are read too.
+    productionAccepted: ['image/vnd.adobe.photoshop', 'application/pdf', 'application/postscript', 'application/illustrator'],
     vectorExtensions: ['ai', 'eps', 'pdf', 'svg'],
-    // [PD] submission page limit is 200 MB.
+    // [PD] submission page limit is 200 MB. Apex's uploader takes 250 MB.
+    // Set per brand in src/config/brands.js (maxUploadMB).
     maxBytes: 200 * 1024 * 1024,
   },
 
@@ -36,7 +41,13 @@ export const PREFLIGHT_RULES = {
   layout: {
     // [ASM] how far the artwork's aspect ratio can differ from the bleed
     // canvas before we warn that it will be cropped or letterboxed.
-    aspectTolerance: 0.03,
+    // Apex's production rule: files within 1% of the template size.
+    aspectTolerance: 0.01,
+    // Other artboards production accepts for standard decks. Apex builds spot
+    // colour transfers on a 9" x 33" artboard.
+    altArtboards: [{ width: 9, length: 33, name: '9" x 33" spot colour transfer' }],
+    // Layer names that are template or guide layers. Visible ones print.
+    templateLayerPattern: '\\b(guides?|template|die ?lines?|cut ?lines?|trim ?lines?|outlines?|truck ?holes?|info)\\b',
     // [PD] "an extra .25inch of graphic area is required to compensate for
     // the possible shifting". Art must reach this far past the deck edge.
     bleedPastEdge: 0.25,

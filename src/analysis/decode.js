@@ -4,6 +4,7 @@
  */
 import * as UTIF from 'utif2';
 import { luminance } from './metrics.js';
+import { decodePsd, decodePdf, tiffSpots } from './decodeProduction.js';
 
 const MAX_ANALYSIS_PIXELS = 1_600_000;
 const MAX_TEXTURE = 4096;
@@ -58,7 +59,7 @@ export function parseImageMeta(buffer, mime) {
 /** Decode an uploaded file. Returns { meta, source, analysis, native, nativeCrop }. */
 export async function decodeArtwork(file) {
   const buffer = await file.arrayBuffer();
-  const mime = file.type || guessMime(file.name);
+  const mime = guessMime(file.name) || file.type;
   const meta = { fileName: file.name, mime, bytes: file.size, ...parseImageMeta(buffer, mime) };
 
   let source; // a canvas or ImageBitmap at native resolution
@@ -67,10 +68,12 @@ export async function decodeArtwork(file) {
     const ifd = ifds[0];
     UTIF.decodeImage(buffer, ifd);
     const rgba = UTIF.toRGBA8(ifd);
+    try { tiffSpots(ifd, rgba, meta); } catch (err) { console.warn('Spot channel read failed', err); }
     meta.pixelWidth = ifd.width;
     meta.pixelHeight = ifd.height;
     const photometric = ifd.t262?.[0];
     meta.colorSpace = photometric === 5 ? 'cmyk' : photometric <= 1 ? 'gray' : 'rgb';
+    meta.format = 'TIFF';
     const res = ifd.t282?.[0];
     if (res) meta.embeddedDpi = Math.round(Array.isArray(res) ? res[0] / (res[1] || 1) : res);
     const c = document.createElement('canvas');
@@ -78,6 +81,10 @@ export async function decodeArtwork(file) {
     c.height = ifd.height;
     c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer), ifd.width, ifd.height), 0, 0);
     source = c;
+  } else if (mime === 'image/vnd.adobe.photoshop') {
+    source = await decodePsd(buffer, meta);
+  } else if (mime === 'application/pdf' || mime === 'application/postscript' || mime === 'application/illustrator') {
+    source = await decodePdf(buffer, meta);
   } else if (mime === 'image/svg+xml') {
     // Vector: rasterize at 300 dpi for a 34" tall canvas.
     const url = URL.createObjectURL(new Blob([buffer], { type: mime }));
@@ -177,7 +184,7 @@ export function guessMime(name) {
     {
       jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', tif: 'image/tiff', tiff: 'image/tiff',
       webp: 'image/webp', gif: 'image/gif', bmp: 'image/bmp', pdf: 'application/pdf',
-      ai: 'application/postscript', eps: 'application/postscript', svg: 'image/svg+xml', psd: 'image/vnd.adobe.photoshop',
+      ai: 'application/postscript', eps: 'application/postscript', svg: 'image/svg+xml', psd: 'image/vnd.adobe.photoshop', psb: 'image/vnd.adobe.photoshop',
     }[ext] ?? ''
   );
 }
