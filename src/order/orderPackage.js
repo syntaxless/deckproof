@@ -8,7 +8,7 @@ export const ORDER_SCHEMA_VERSION = 1;
 
 /**
  * order = {
- *   customer: { name, email, company, phone, notes },
+ *   customer: { name, email, company, phone, website, rep, notes },
  *   deck:     { shapeId, shapeName, template, concave, plies, width, length, wheelbase },
  *   print:    { method, colorMode, finish, background, veneer, extras, top, fit, quantity },
  *   review:   { status, printReady, checks: [{ id, status, title, detail }] },

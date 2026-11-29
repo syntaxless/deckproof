@@ -50,3 +50,6 @@ dialog h2 { font-size: 16px; }
 
 /* A soft glow behind the deck so black griptape still reads on a dark stage. */
 .viewer { background: radial-gradient(ellipse 45% 55% at 50% 50%, color-mix(in srgb, var(--stage), #ffffff 34%), var(--stage) 100%); }
+.topbar a.button.primary { background: var(--topbar-cta); color: var(--topbar-cta-ink); border-color: var(--topbar-cta); }
+.legend .legend-knockout i { height: 12px; width: 18px; }
+.guide h2 { margin: 0; }

@@ -99,10 +99,12 @@ Mixing methods (for example a metallic layer over a digital print) is possible w
 | File type | Unsupported format or over 200 MB | WebP, GIF or BMP |
 | Resolution | Under 150 dpi at print size | 150-285 dpi |
 | Real detail | | Edges look enlarged from a smaller file |
-| Sized to template | Landscape art | Proportions off by more than 3% (shows how much is cropped) |
+| Sized to template | Landscape art | Proportions off by more than 1% (Apex's rule; 9" x 33" spot artboards also pass) |
 | Bleed | Art doesn't reach 0.25" past the edge | Art stops at the outline with white in the bleed |
 | Safe area | | High-contrast detail within 0.25" inside the edge (shown in red on the flat template) |
-| Template lines | Deck outline or truck hole marks found in the art | |
+| Template lines | Deck outline or truck hole marks found in the art | Visible PSD layers named like guides, templates, die lines or info |
+| Spot colour inks | Ink not named after a Pantone colour, "white" or "black" | Uncoated (U) swatch, process colour saved as a spot, or an empty plate |
+| Live fonts | | PDF still has live text (not converted to outlines) |
 | Colour mode | (optional: RGB) | RGB, with an estimate of colours outside CMYK |
 | Transparency | | Soft edges with a knockout finish |
 | Colours | Spot colours chosen for art with gradients | Spot colours chosen for more than 4 colours |

@@ -65,6 +65,13 @@ export function runPreflight(input, rules = PREFLIGHT_RULES) {
   add(checkSafeArea(zones, rules));
 
   // ---- Template lines and truck holes baked into the art ---------------------------
+  const tl = templateLayerCheck(meta, rules);
+  if (tl) add(tl);
+  if (meta.liveFonts?.length) {
+    add({ id: 'live-fonts', title: 'Text converted to outlines', status: 'warn', source: 'Artwork Info',
+      detail: `The PDF still has live text (${meta.liveFonts.slice(0, 3).join(', ')}${meta.liveFonts.length > 3 ? ', …' : ''}). Fonts can be substituted at production and print wrong.`,
+      fix: 'In Illustrator, select all text and use Type > Create Outlines before saving the PDF/X-4.' });
+  }
   const lumaAt = input.native?.luma ?? ((x, y) => sampleLuma(analysis, luma, x * (analysis.width / meta.pixelWidth), y * (analysis.height / meta.pixelHeight)));
   add(checkTemplateArtifacts(lumaAt, shape, placement, rules));
 
@@ -85,12 +92,17 @@ export function runPreflight(input, rules = PREFLIGHT_RULES) {
 
   // A plain background around a smaller graphic is bare deck (or a stocked
   // background colour), so it doesn't count as an ink colour.
-  const inkColors = Math.max(1, pal.count - (contentSize.fullBleed || bounds.background === 'transparent' || !bounds.background ? 0 : 1));
-  const art = { colors: inkColors, totalColors: pal.count, background: bounds.background, palette: pal.colors, gradientShare: grad, hasGradients, contentSize, bounds, alpha, outOfGamut: oog };
+  const sep = meta.separations;
+  const inkColors = sep?.colorInks.length
+    ? sep.colorInks.length
+    : Math.max(1, pal.count - (contentSize.fullBleed || bounds.background === 'transparent' || !bounds.background ? 0 : 1));
+  const art = { separations: sep ?? null, colors: inkColors, totalColors: pal.count, background: bounds.background, palette: pal.colors, gradientShare: grad, hasGradients, contentSize, bounds, alpha, outOfGamut: oog };
   const recommendation = recommendMethod(art, options, rules);
   const chosen = options.method;
   const colorMode = options.colorMode === 'auto' ? recommendation.colorMode : options.colorMode;
   add(colorModeCheck(colorMode, art, rules));
+  const inkCheck = checkInks(sep, colorMode, rules, meta);
+  if (inkCheck) add(inkCheck);
   for (const c of methodChecks(chosen, art, options, rules)) add(c);
   add(finishCheck(chosen, options, art));
   for (const c of optionChecks(chosen, art, options)) add(c);
@@ -105,6 +117,8 @@ export function runPreflight(input, rules = PREFLIGHT_RULES) {
       dpi: placement.dpi,
       placement,
       colors: art.colors,
+      separations: sep ?? null,
+      vector: !!meta.vector,
       totalColors: pal.count,
       background: bounds.background,
       palette: pal.colors,
@@ -119,11 +133,68 @@ export function runPreflight(input, rules = PREFLIGHT_RULES) {
 
 // ---------------------------------------------------------------------------
 
+/**
+ * Spot colour separations found in the file: ink names, unused plates,
+ * white ink, and what happens to them with the chosen colour mode.
+ * Naming rules follow what production expects (and Apex's uploader):
+ * Pantone Solid Coated names, "white"/"solid white" for white ink,
+ * "black"/"solid black" for Pantone Black C.
+ */
+export function checkInks(sep, colorMode, rules, meta = {}) {
+  const base = { id: 'spot-inks', title: 'Spot colour inks', source: 'Printing 101, Artwork Info' };
+  if (!sep) {
+    if (colorMode !== 'spot') return null;
+    const fmt = (meta.mime ?? '').includes('png') || (meta.mime ?? '').includes('jpeg') ? 'PNG and JPEG files can\'t hold spot colours, so ' : '';
+    return { ...base, status: 'info', detail: `No spot colour separations in this file. ${fmt}Production will match each flat colour to the closest Pantone Solid Coated ink.`, fix: 'For exact inks, send a PDF/X-4 with Pantone swatches, a PSD with spot channels or one layer per Pantone colour, or a TIFF with spot channels.' };
+  }
+  const how = { 'psd-channels': 'spot channels', 'psd-layers': 'layers', 'tiff-channels': 'spot channels', pdf: 'spot swatches' }[sep.source] ?? 'inks';
+  const list = sep.inks.map((i) => i.label).join(', ');
+  const unknown = sep.inks.filter((i) => i.kind === 'unknown');
+  const uncoated = sep.inks.filter((i) => i.kind === 'pantone' && i.suffix && !i.coated);
+  const process = sep.inks.filter((i) => i.kind === 'process');
+  const unused = sep.inks.filter((i) => i.coverage === 0);
+  const notes = [...(sep.notes ?? [])];
+  if (sep.white) notes.push('White ink found: it prints as its own white layer.');
+  if (colorMode === 'process') notes.push('With CMYK process, each Pantone is matched as closely as CMYK allows.');
+  const detail = (lead) => [lead, ...notes].join(' ');
+  if (unknown.length) {
+    return { ...base, status: 'fail', detail: detail(`${sep.inks.length} ${how} found (${list}). Not a Pantone or ink name: ${unknown.map((i) => `"${i.name}"`).join(', ')}.`),
+      fix: `Name each ${how === 'layers' ? 'layer' : 'channel or swatch'} after its Pantone Solid Coated colour, e.g. "PANTONE 186 C". Use "white" for white ink and "black" for Pantone Black C. ${how === 'layers' ? 'Groups and a layer named "Background" are ignored.' : ''}`.trim() };
+  }
+  if (uncoated.length || process.length || unused.length) {
+    const issues = [];
+    if (uncoated.length) issues.push(`${uncoated.map((i) => i.label).join(', ')} ${uncoated.length === 1 ? 'is' : 'are'} not a Solid Coated (C) swatch`);
+    if (process.length) issues.push(`${process.map((i) => i.name).join(', ')} ${process.length === 1 ? 'is a process colour' : 'are process colours'} saved as a spot ink`);
+    if (unused.length) issues.push(`${unused.map((i) => i.label).join(', ')} ${unused.length === 1 ? 'has' : 'have'} nothing on ${unused.length === 1 ? 'it' : 'them'}`);
+    return { ...base, status: 'warn', detail: detail(`${sep.inks.length} ${how} found (${list}). ${issues.join('; ')}.`),
+      fix: 'Use PANTONE+ Solid Coated swatches, keep them as Spot colours (not converted to process), and delete unused swatches or channels.' };
+  }
+  return { ...base, status: 'pass', detail: detail(`${sep.inks.length} ${how} found: ${list}.`) };
+}
+
+function templateLayerCheck(meta, rules) {
+  const re = new RegExp(rules.layout.templateLayerPattern, 'i');
+  const hits = (meta.layerNames ?? []).filter((l) => l.visible && re.test(l.name));
+  if (!hits.length) return null;
+  return { id: 'template-layers', title: 'Template and guide layers', status: 'warn', source: 'Top Problems #3',
+    detail: `Visible layer${hits.length === 1 ? '' : 's'} ${hits.map((h) => `"${h.name}"`).join(', ')} look like template, guide or info layers. Anything visible prints.`,
+    fix: 'Hide or delete template, guide and info layers before saving.' };
+}
+
 function checkFileType(meta, rules) {
   const ext = (meta.fileName?.split('.').pop() ?? '').toLowerCase();
   const base = { id: 'file-type', title: 'File type', source: 'Artwork Info' };
   if (meta.bytes > rules.files.maxBytes) {
-    return { ...base, status: 'fail', detail: `File is ${(meta.bytes / 1048576).toFixed(0)} MB. The limit is 200 MB.`, fix: 'Save a compressed JPEG or flattened TIFF.' };
+    return { ...base, status: 'fail', detail: `File is ${(meta.bytes / 1048576).toFixed(0)} MB. The limit is ${Math.round(rules.files.maxBytes / 1048576)} MB.`, fix: 'Save a compressed JPEG or flattened TIFF, or a PDF/X-4 for vector art.' };
+  }
+  if (meta.format?.startsWith('PDF')) {
+    if (meta.pdfx) return { ...base, status: 'pass', detail: `${meta.format}. PDF/X-4 is the preferred format for vector and spot colour art.` };
+    return { ...base, status: 'pass', detail: `${ext === 'ai' ? 'Illustrator file (PDF compatible)' : 'PDF'}. PDF/X-4 is preferred: in Illustrator, Save As PDF with the PDF/X-4:2008 preset.` };
+  }
+  if (meta.format === 'PSD' || meta.format === 'PSB') {
+    const layers = meta.layerCount ? ` with ${meta.layerCount} layer${meta.layerCount === 1 ? '' : 's'}` : '';
+    if (meta.compositeFromLayers) return { ...base, status: 'warn', detail: `${meta.format}${layers}, saved without a merged image. The proof was built from the layers, which can differ from Photoshop (blend modes and effects aren't applied).`, fix: 'Save with Maximize Compatibility on (Preferences > File Handling).' };
+    return { ...base, status: 'pass', detail: `Photoshop ${meta.format}${layers}.` };
   }
   if (meta.vector) {
     return { ...base, status: 'pass', detail: 'Vector file (SVG). Vector art is preferred for screen printing.' };
@@ -169,6 +240,10 @@ function checkAspect(meta, shape, placement, rules) {
     return { ...base, status: 'fail', detail: 'The artwork is landscape. Deck art is tall and narrow.', fix: `Rotate the art so the nose is at the top, and size it to ${size}.` };
   }
   if (diff <= rules.layout.aspectTolerance) return { ...base, status: 'pass', detail: `Proportions match the ${size} full-bleed template.` };
+  if (shape.bleed.width <= 9.01) {
+    const alt = (rules.layout.altArtboards ?? []).find((a) => Math.abs(actual - a.width / a.length) / (a.width / a.length) <= rules.layout.aspectTolerance);
+    if (alt) return { ...base, status: 'pass', detail: `Proportions match the ${alt.name} artboard.` };
+  }
   const pct = Math.round((placement.fit === 'cover' ? placement.croppedShare : placement.uncoveredShare) * 100);
   return {
     ...base,
@@ -324,6 +399,11 @@ function checkColorMode(meta, oog, rules) {
   const base = { id: 'color-mode', title: 'File colour space (CMYK)', source: 'Artwork Info, Printing 101' };
   const oogPct = (oog * 100).toFixed(1);
   if (meta.colorSpace === 'cmyk') return { ...base, status: 'pass', detail: 'File is CMYK.' };
+  if (meta.colorSpace === 'spot') return { ...base, status: 'pass', detail: 'File is built from spot colour inks only.' };
+  if (meta.separations?.colorInks.length && !meta.separations.inks.some((i) => i.kind === 'process')) {
+    return { ...base, status: 'pass', detail: `Spot inks are printed from the separations in your file. The ${meta.colorSpace === 'rgb' ? 'RGB' : meta.colorSpace.toUpperCase()} image is only used for the preview.` };
+  }
+  if (meta.colorSpace === 'unknown' || meta.colorSpace === 'lab') return { ...base, status: 'info', detail: `Couldn't tell the file's colour space${meta.colorSpace === 'lab' ? ' (Lab)' : ''}. Colours will be converted to CMYK for print if needed.`, fix: 'Build the file in CMYK, or with Pantone Solid Coated spot colours.' };
   const shift = oog > rules.color.outOfGamutWarnShare;
   const status = rules.color.requireCmyk ? 'fail' : 'warn';
   return {
@@ -339,6 +419,9 @@ function checkColorMode(meta, oog, rules) {
 function checkTransparency(alpha, options) {
   if (!alpha.hasAlpha || alpha.transparentShare + alpha.partialShare < 0.001) return null;
   const base = { id: 'transparency', title: 'Transparent areas', source: 'Skateboard Manufacturing, print options' };
+  if (options.finish === 'regular' && alpha.transparentShare > 0.3) {
+    return { ...base, status: 'warn', detail: `${Math.round(alpha.transparentShare * 100)}% of the file is transparent. Transparent areas usually mean knockout (no ink, bare wood shows), but with a Regular finish they print white.`, fix: 'Choose the Knockout finish for bare wood. If you want white there, keep Regular.' };
+  }
   if (options.finish === 'regular') {
     return { ...base, status: 'info', detail: `${Math.round(alpha.transparentShare * 100)}% of the file is transparent. With a regular print those areas print white.`, fix: 'Choose the Knockout finish if you want bare wood there.' };
   }
@@ -369,7 +452,14 @@ export function recommendMethod(art, options = DEFAULT_OPTIONS, rules = PREFLIGH
   const max = rules.colorModes.maxSpotColors;
   const reasons = [];
   let colorMode;
-  if (art.hasGradients) {
+  const sepInks = art.separations?.colorInks.length ?? 0;
+  if (sepInks && sepInks <= max) {
+    colorMode = 'spot';
+    reasons.push(`Your file is separated into ${sepInks} spot ink${sepInks === 1 ? '' : 's'} (${max} or fewer), so it prints with those exact inks.`);
+  } else if (sepInks > max) {
+    colorMode = 'process';
+    reasons.push(`Your file has ${sepInks} spot inks. More than ${max} spot colours should be printed as CMYK process, with each Pantone matched as closely as CMYK allows.`);
+  } else if (art.hasGradients) {
     colorMode = 'process';
     reasons.push('The art has gradients, fades or photo detail, which need CMYK process colour.');
   } else if (art.colors > max) {
@@ -396,6 +486,11 @@ function colorModeCheck(mode, art, rules) {
   const max = rules.colorModes.maxSpotColors;
   const base = { id: 'color-count', title: `Colours: ${COLOR_MODES[mode].name}`, source: 'Printing 101, Artwork Info' };
   if (mode === 'spot') {
+    if (art.separations?.colorInks.length) {
+      const n = art.separations.colorInks.length;
+      if (n > max) return { ...base, status: 'warn', detail: `${n} spot inks. More than ${max} spot colours should go to CMYK process.`, fix: `Reduce to ${max} inks, or switch to CMYK process.` };
+      return { ...base, status: 'pass', detail: `${n} spot ink${n === 1 ? '' : 's'}, separated in your file.` };
+    }
     if (art.hasGradients) return { ...base, status: 'fail', detail: 'Spot colours are flat, so gradients, fades and shading can\'t be printed with them.', fix: 'Switch to CMYK process, or redraw the art in flat colours.' };
     if (art.colors > max) return { ...base, status: 'warn', detail: `About ${art.colors} colours found. More than ${max} spot colours should go to CMYK process.`, fix: `Reduce to ${max} colours, or switch to CMYK process.` };
     return { ...base, status: 'pass', detail: `${art.colors} flat colour${art.colors === 1 ? '' : 's'}. Name each as a Pantone Solid Coated swatch, or it will be converted to the closest one.` };

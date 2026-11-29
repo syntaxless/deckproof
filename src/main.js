@@ -1,5 +1,6 @@
-import { SHAPES, SHAPE_FAMILIES, CONCAVES, getShape, outlinePolygon } from './config/shapes.js';
-import { PRINT_METHODS, FINISHES, BACKGROUNDS, VENEERS, EXTRAS, TOP_OPTIONS, COLOR_MODES } from './config/preflight-rules.js';
+import { SHAPES, SHAPE_FAMILIES, CONCAVES, getShape, outlinePolygon, addPrivateShapes } from './config/shapes.js';
+import { unlockShapes, normalizeCode } from './config/privateShapes.js';
+import { PRINT_METHODS, FINISHES, BACKGROUNDS, VENEERS, EXTRAS, TOP_OPTIONS, COLOR_MODES, PREFLIGHT_RULES } from './config/preflight-rules.js';
 import { ORDER_CONFIG } from './config/orders.js';
 import { currentBrand } from './config/brands.js';
 import { decodeArtwork, rotateArtwork, guessMime } from './analysis/decode.js';
@@ -32,6 +33,10 @@ const state = {
 };
 
 const viewer = new DeckViewer($('#viewer'));
+// Brand settings: upload limit and the rep list on the order form.
+PREFLIGHT_RULES.files.maxBytes = currentBrand().maxUploadMB * 1024 * 1024;
+$('#rep-select').innerHTML = ['<option value="">Not sure / no rep yet</option>', ...currentBrand().reps.map((r) => `<option value="${esc(r.id)}">${esc(r.name)}</option>`)].join('');
+$('#guide-link').href = `guide.html${location.search}`;
 viewer.onUserSpin = () => document.querySelectorAll('[data-view]').forEach((x) => x.classList.remove('active'));
 window.__deckProof = { state, viewer }; // handy for debugging and tests
 
@@ -64,6 +69,32 @@ $('#shapes').addEventListener('click', (e) => {
   const b = e.target.closest('[data-shape]');
   if (b) selectShape(b.dataset.shape);
 });
+// ---- Private shape codes -------------------------------------------------------
+const CODES_KEY = 'deckproof.shapeCodes';
+const savedCodes = () => { try { return JSON.parse(localStorage.getItem(CODES_KEY) ?? '[]'); } catch { return []; } };
+async function tryCode(code, { quiet = false } = {}) {
+  const msg = $('#shape-code-msg');
+  const payload = await unlockShapes(code);
+  if (!payload) {
+    if (!quiet) { msg.hidden = false; msg.textContent = "That code didn't match any shapes. Check it with your rep."; }
+    return false;
+  }
+  const added = addPrivateShapes(payload.shapes ?? []);
+  try { localStorage.setItem(CODES_KEY, JSON.stringify([...new Set([...savedCodes(), normalizeCode(code)])])); } catch { /* private mode */ }
+  if (!quiet) {
+    msg.hidden = false;
+    msg.textContent = `Unlocked ${payload.label ?? 'your shapes'}: ${(payload.shapes ?? []).length} shape${(payload.shapes ?? []).length === 1 ? '' : 's'}.`;
+    if (added[0]) selectShape(added[0].id);
+  } else renderFamilies();
+  return true;
+}
+$('#shape-code').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const code = $('#shape-code-input').value;
+  if (code.trim()) tryCode(code);
+});
+for (const code of savedCodes()) tryCode(code, { quiet: true });
+
 $('#concave').addEventListener('change', (e) => { state.concave = e.target.value; selectShape(state.shapeId); });
 $('#plies').addEventListener('change', (e) => { state.plies = Number(e.target.value); selectShape(state.shapeId); });
 
@@ -167,12 +198,12 @@ $('#rotate').addEventListener('click', () => {
   refresh();
 });
 
-const VECTOR_ONLY = ['ai', 'eps', 'pdf', 'psd'];
+const NO_PREVIEW = ['eps'];
 async function readArtwork(file, target) {
   const ext = file.name.split('.').pop().toLowerCase();
-  if (VECTOR_ONLY.includes(ext)) {
-    target.innerHTML = `<h2>Artwork review</h2><div class="verdict warn"><h3>Can't preview this file yet</h3>
-      <p>${ext.toUpperCase()} files can't be previewed in the browser yet. Keep it for production, and upload a 300 dpi TIFF, JPEG or PNG export (or an SVG) to see your proof.</p></div>`;
+  if (NO_PREVIEW.includes(ext)) {
+    target.innerHTML = `<h2>Artwork review</h2><div class="verdict warn"><h3>Can't preview EPS files</h3>
+      <p>EPS can't be opened in the browser. Save it from Illustrator as PDF/X-4 (or an .ai with PDF compatibility on) and upload that instead.</p></div>`;
     return null;
   }
   try {
@@ -214,7 +245,9 @@ function showFileInfo() {
   const m = state.art.meta;
   $('#file-info').hidden = false;
   $('#art-tools').hidden = false;
-  $('#file-info').textContent = `${m.fileName} · ${m.pixelWidth} x ${m.pixelHeight} px · ${m.colorSpace.toUpperCase()} · ${(m.bytes / 1048576).toFixed(1)} MB`;
+  const size = m.pageInches ? `${m.pageInches.width.toFixed(2)}" x ${m.pageInches.height.toFixed(2)}" page` : `${m.pixelWidth} x ${m.pixelHeight} px`;
+  const inks = m.separations ? ` · ${m.separations.inks.length} ink${m.separations.inks.length === 1 ? '' : 's'}` : '';
+  $('#file-info').textContent = `${m.fileName} · ${m.format ? `${m.format} · ` : ''}${size} · ${m.colorSpace.toUpperCase()}${inks} · ${(m.bytes / 1048576).toFixed(1)} MB`;
 }
 
 // ---- Render + review --------------------------------------------------------
@@ -324,7 +357,7 @@ $('#order-cancel').addEventListener('click', () => dialog.close());
 $('#order-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
-  const customer = Object.fromEntries(['name', 'email', 'company', 'phone', 'notes'].map((k) => [k, (fd.get(k) ?? '').toString().trim()]));
+  const customer = Object.fromEntries(['name', 'email', 'company', 'phone', 'website', 'rep', 'notes'].map((k) => [k, (fd.get(k) ?? '').toString().trim()]));
   const errors = validateCustomer(customer);
   if (Object.keys(errors).length || !fd.get('approve')) {
     $('#order-error').hidden = false;

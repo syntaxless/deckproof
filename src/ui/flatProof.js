@@ -15,7 +15,7 @@ export function drawFlatProof(canvas, { art, shape, placement, finish, backgroun
   canvas.width = Math.round(bw * ppi);
   canvas.height = H;
   const ctx = canvas.getContext('2d');
-  ctx.drawImage(composeBottom({ art, shape, placement, finish, background, knockoutColor, height: H, holes: false }), 0, 0);
+  ctx.drawImage(composeBottom({ art, shape, placement, finish, background, knockoutColor, height: H, holes: false, emptyAs: 'checker' }), 0, 0);
 
   const toPx = ([x, y]) => [canvas.width / 2 + x * ppi, H / 2 - y * ppi];
   const path = (pts) => {
