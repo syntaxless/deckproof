@@ -1,0 +1,52 @@
+/* Brand layer on top of styles.css. Colours and fonts come from the active theme file. */
+h2, h3, .brand .mark, .verdict h3, .rec h3 {
+  font-family: var(--font-display);
+}
+button.primary, .stage-tabs button, .views button, .chips button, .badge { font-family: var(--font-ui); }
+h2 { font-weight: var(--display-weight); color: var(--ink); letter-spacing: 0.04em; }
+h2 span { color: var(--accent); font-weight: var(--display-weight); }
+
+/* Header: black bar with the orange-to-yellow stripe. */
+.topbar { background: var(--topbar); color: var(--topbar-ink); border-bottom: 0; position: relative; padding: 12px 18px 14px; }
+.topbar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--stripe); }
+.brand { align-items: center; gap: 14px; }
+.brand .logo { height: 30px; width: auto; display: block; }
+:root:not([data-brand="point"]) .logo-point, :root:not([data-brand="apex"]) .logo-apex, :root:not([data-brand="summit"]) .logo-summit { display: none !important; }
+.brand .mark { font-family: var(--font-mark); font-weight: var(--display-weight); font-size: 18px; letter-spacing: 0.06em; }
+.brand .sub { font-family: var(--font-label); color: var(--topbar-sub); letter-spacing: 0.12em; text-transform: uppercase; font-size: 11px; }
+.topbar button.ghost { color: var(--topbar-ink); background: transparent; border-color: var(--topbar-line); }
+.topbar button.ghost:hover:not(:disabled) { border-color: var(--topbar-ink); }
+.topbar button.primary { background: var(--topbar-cta); color: var(--topbar-cta-ink); border-color: var(--topbar-cta); }
+.topbar button.primary:hover:not(:disabled) { background: var(--topbar-cta-hover); border-color: var(--topbar-cta-hover); }
+
+/* Buttons. */
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: var(--display-weight); text-transform: uppercase; letter-spacing: 0.04em; }
+button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.chips button.active, .stage-tabs button.active, .views button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.shape.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.swatch-picker button.active { border-color: var(--accent); }
+input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
+.dropzone { border-color: #cfcfcf; }
+.dropzone.drag, .dropzone:hover { border-color: var(--accent); }
+.dropzone strong { font-family: var(--font-display); font-weight: var(--display-weight); text-transform: uppercase; letter-spacing: 0.03em; }
+
+/* Recommendation: a black brand panel. */
+.rec { background: var(--brand); color: #fff; border: 0; border-left: 4px solid var(--accent); }
+.rec .label { color: var(--highlight); }
+.rec h3 { font-weight: var(--display-weight); text-transform: uppercase; font-size: 17px; }
+.rec .muted, .rec .alt { color: #c9c9c9; }
+
+/* Verdict: corner frame in the brand gradient. */
+.verdict { position: relative; }
+.verdict h3 { font-weight: var(--display-weight); text-transform: uppercase; }
+
+.empty { font-family: var(--font-display); font-weight: var(--display-weight); text-transform: uppercase; letter-spacing: 0.04em; color: #9a9a9a; }
+.advanced summary { font-family: var(--font-display); font-weight: 700; }
+.legend { color: #e5e5e5; }
+dialog h2 { font-size: 16px; }
+
+/* Small tracked labels use the label face. */
+.rec .label { font-family: var(--font-label); }
+
+/* A soft glow behind the deck so black griptape still reads on a dark stage. */
+.viewer { background: radial-gradient(ellipse 45% 55% at 50% 50%, color-mix(in srgb, var(--stage), #ffffff 34%), var(--stage) 100%); }

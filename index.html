@@ -4,12 +4,35 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Deck Proof</title>
-    <link rel="stylesheet" href="/src/ui/theme.css" />
+    <script>
+      // Pick the brand before styles apply. Keep in step with pickBrand() in src/config/brands.js.
+      (function () {
+        var brands = { point: [], apex: [], summit: [] }; // hostnames per brand, mirrored from BRANDS[].hosts
+        var q = new URLSearchParams(location.search).get('brand');
+        var b = brands[q] ? q : null;
+        if (!b) for (var k in brands) if (brands[k].some(function (h) { return location.hostname === h || location.hostname.endsWith('.' + h); })) b = k;
+        if (!b) b = brands['%VITE_BRAND%'] ? '%VITE_BRAND%' : 'point';
+        document.documentElement.dataset.brand = b;
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Permanent+Marker&family=Bungee&display=swap" />
+    <link rel="stylesheet" href="/src/ui/theme-point.css" />
+    <link rel="stylesheet" href="/src/ui/theme-apex.css" />
+    <link rel="stylesheet" href="/src/ui/theme-summit.css" />
     <link rel="stylesheet" href="/src/ui/styles.css" />
+    <link rel="stylesheet" href="/src/ui/brand.css" />
   </head>
   <body>
     <header class="topbar">
-      <div class="brand"><span class="mark">DECK PROOF</span><span class="sub">Custom skateboard artwork check and 3D proof</span></div>
+      <div class="brand">
+        <!-- Official logos go in public/brand/<brand>/logo.svg (white version for the top bar). Each is hidden until its file exists. -->
+        <img class="logo logo-point" src="/brand/point/logo.svg" alt="Point Distribution" hidden onload="this.hidden=false" />
+        <img class="logo logo-apex" src="/brand/apex/logo.svg" alt="Apex Laminates" hidden onload="this.hidden=false" />
+        <img class="logo logo-summit" src="/brand/summit/logo.svg" alt="Summit" hidden onload="this.hidden=false" />
+        <span class="mark">DECK PROOF</span><span class="sub">Custom deck artwork check and 3D proof</span>
+      </div>
       <div class="top-actions">
         <button id="download-proof" class="ghost" disabled>Download proof</button>
         <button id="order-open" class="primary" disabled>Submit order</button>

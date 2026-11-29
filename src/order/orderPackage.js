@@ -19,6 +19,7 @@ export function buildOrderJson(order) {
   return {
     schemaVersion: ORDER_SCHEMA_VERSION,
     createdAt: new Date().toISOString(),
+    brand: order.brand ?? null,
     customer: order.customer,
     deck: order.deck,
     print: order.print,

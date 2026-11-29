@@ -1,0 +1,85 @@
+/*
+ * Apex Laminates brand theme (style guide, July 2025).
+ *
+ *   Colours: #BE1E2D red, #141414 black, #F1F1F1 off-white.
+ *   Type:    Pricemart Sign (primary, headings), DDC Hardware (secondary,
+ *            labels), Proxima Nova Regular (body copy).
+ *
+ * Drop the licensed .woff2 files into public/fonts/ (names below) and they're
+ * used automatically. Until then free stand-ins are used: Permanent Marker for
+ * Pricemart Sign, Bungee for DDC Hardware, Montserrat for Proxima Nova.
+ *
+ * Every colour and font in the app comes from these tokens. Active when
+ * <html data-brand="apex">; see src/config/brands.js.
+ */
+@font-face { font-family: 'Pricemart Sign'; src: url('/fonts/PricemartSign.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'DDC Hardware'; src: url('/fonts/DDCHardware.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Proxima Nova'; src: url('/fonts/ProximaNova-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Proxima Nova'; src: url('/fonts/ProximaNova-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+
+:root[data-brand="apex"] {
+  --font-body: 'Proxima Nova', 'Montserrat', system-ui, sans-serif;
+  --font-display: 'Pricemart Sign', 'Permanent Marker', 'Proxima Nova', 'Montserrat', sans-serif;
+  --font-mark: var(--font-display);
+  --font-label: 'DDC Hardware', 'Bungee', 'Proxima Nova', 'Montserrat', sans-serif;
+  --font-mono: var(--font-label);
+  --font-ui: var(--font-label);
+  --display-weight: 400;
+
+  --red: #be1e2d;
+  --black: #141414;
+  --offwhite: #f1f1f1;
+
+  --brand: var(--black);
+  --brand-ink: var(--offwhite);
+  --accent: var(--red);
+  --accent-ink: #ffffff;
+  --accent-hover: #a51825;
+  --highlight: var(--offwhite);
+  --stripe: var(--black);
+  --gradient: var(--red);
+  --topbar: var(--red);
+  --topbar-ink: #ffffff;
+  --topbar-sub: #f6d3d6;
+  --topbar-line: rgba(255, 255, 255, 0.55);
+  --topbar-cta: var(--black);
+  --topbar-cta-ink: var(--offwhite);
+  --topbar-cta-hover: #000000;
+
+  --bg: var(--offwhite);
+  --panel: #ffffff;
+  --ink: var(--black);
+  --muted: #5c5c5c;
+  --line: #dcdcdc;
+  --stage: var(--black);
+
+  --pass: #16794a;
+  --pass-bg: #e3f5ea;
+  --warn: #8a4b00;
+  --warn-bg: #fff3c4;
+  --fail: #9b1020;
+  --fail-bg: #fbe1e3;
+  --info: #3a3a3a;
+  --info-bg: #ececec;
+
+  --radius: 0px;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-brand="apex"] {
+    --bg: #0b0b0b;
+    --panel: var(--black);
+    --ink: var(--offwhite);
+    --muted: #a3a3a3;
+    --line: #2a2a2a;
+    --brand: #000000;
+    --stripe: #000000;
+    --pass: #5fd394;
+    --pass-bg: #143323;
+    --warn: #ffd34d;
+    --warn-bg: #3a2c08;
+    --fail: #ff8a80;
+    --fail-bg: #3d1714;
+    --info: #cfcfcf;
+    --info-bg: #222222;
+  }
+}

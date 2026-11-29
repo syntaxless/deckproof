@@ -1,3 +1,4 @@
+import { currentBrand } from '../config/brands.js';
 import { PRINT_METHODS, FINISHES, COLOR_MODES, BACKGROUNDS, VENEERS, TOP_OPTIONS } from '../config/preflight-rules.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -56,5 +57,5 @@ export function renderReport(el, report, { shape, options, top, topReport }) {
 
     <ul class="checks">${checkList(report.checks)}</ul>
     ${topReport ? `<h2 style="margin-top:18px">Top print</h2><ul class="checks">${checkList(topReport.checks)}</ul>` : top === 'topPrint' ? '<p class="muted small" style="margin-top:14px">Add top print artwork to review it.</p>' : ''}
-    <p class="muted" style="font-size:11px;margin-top:12px">Automated checks catch technical problems. A Point rep still signs off on the final proof.</p>`;
+    <p class="muted" style="font-size:11px;margin-top:12px">Automated checks catch technical problems. ${currentBrand().aRep} still signs off on the final proof.</p>`;
 }
