@@ -1,0 +1,42 @@
+/* Point brand layer on top of styles.css. */
+h2, h3, .brand .mark, .verdict h3, .rec h3, button.primary, .stage-tabs button, .chips button, .badge {
+  font-family: var(--font-display);
+}
+h2 { font-weight: var(--display-weight); color: var(--ink); letter-spacing: 0.04em; }
+h2 span { color: var(--orange); font-weight: var(--display-weight); }
+
+/* Header: black bar with the orange-to-yellow stripe. */
+.topbar { background: var(--brand); color: var(--brand-ink); border-bottom: 0; position: relative; padding: 12px 18px 14px; }
+.topbar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--gradient); }
+.brand { align-items: center; gap: 14px; }
+.brand .logo { height: 30px; width: auto; display: block; }
+.brand .mark { font-weight: var(--display-weight); font-size: 18px; letter-spacing: 0.06em; }
+.brand .sub { color: #bdbdbd; letter-spacing: 0.12em; text-transform: uppercase; font-size: 11px; }
+.topbar button.ghost { color: #fff; border-color: #555; }
+.topbar button.ghost:hover:not(:disabled) { border-color: var(--yellow); }
+
+/* Buttons. */
+button.primary { background: var(--orange); color: var(--accent-ink); border-color: var(--orange); font-weight: var(--display-weight); text-transform: uppercase; letter-spacing: 0.04em; }
+button.primary:hover:not(:disabled) { background: #e04700; border-color: #e04700; }
+.chips button.active, .stage-tabs button.active, .views button.active { background: var(--orange); color: #fff; border-color: var(--orange); }
+.shape.active { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange) inset; }
+.swatch-picker button.active { border-color: var(--orange); }
+input[type=checkbox], input[type=radio] { accent-color: var(--orange); }
+.dropzone { border-color: #cfcfcf; }
+.dropzone.drag, .dropzone:hover { border-color: var(--orange); }
+.dropzone strong { font-family: var(--font-display); font-weight: var(--display-weight); text-transform: uppercase; letter-spacing: 0.03em; }
+
+/* Recommendation: a black brand panel. */
+.rec { background: var(--brand); color: #fff; border: 0; border-left: 4px solid var(--orange); }
+.rec .label { color: var(--yellow); }
+.rec h3 { font-weight: var(--display-weight); text-transform: uppercase; font-size: 17px; }
+.rec .muted, .rec .alt { color: #c9c9c9; }
+
+/* Verdict: corner frame in the brand gradient. */
+.verdict { position: relative; }
+.verdict h3 { font-weight: var(--display-weight); text-transform: uppercase; }
+
+.empty { font-family: var(--font-display); font-weight: var(--display-weight); text-transform: uppercase; letter-spacing: 0.04em; color: #9a9a9a; }
+.advanced summary { font-family: var(--font-display); font-weight: 700; }
+.legend { color: #e5e5e5; }
+dialog h2 { font-size: 16px; }

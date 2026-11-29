@@ -4,12 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Deck Proof</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" />
     <link rel="stylesheet" href="/src/ui/theme.css" />
     <link rel="stylesheet" href="/src/ui/styles.css" />
+    <link rel="stylesheet" href="/src/ui/brand.css" />
   </head>
   <body>
     <header class="topbar">
-      <div class="brand"><span class="mark">DECK PROOF</span><span class="sub">Custom skateboard artwork check and 3D proof</span></div>
+      <div class="brand">
+        <!-- Point's official logo goes in public/brand/logo.svg (white version for the black bar). Hidden until it exists. -->
+        <img class="logo" src="/brand/logo.svg" alt="Point Distribution" hidden onload="this.hidden=false" />
+        <span class="mark">DECK PROOF</span><span class="sub">Custom deck artwork check and 3D proof</span>
+      </div>
       <div class="top-actions">
         <button id="download-proof" class="ghost" disabled>Download proof</button>
         <button id="order-open" class="primary" disabled>Submit order</button>

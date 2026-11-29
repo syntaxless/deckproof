@@ -1,55 +1,69 @@
 /*
- * Brand theme. Every colour and font the app uses comes from these tokens,
- * so matching the Point Distribution brand means editing this file only.
+ * Point Distribution brand theme (2020 brand guidelines).
  *
- * TODO(brand): replace with Point's palette and typefaces once the brand
- * assets arrive. Current values are a neutral placeholder.
+ *   Colours: Pantone Orange 021 C and Yellow 012 C, plus an orange-to-yellow
+ *            gradient. Black panels with white text on white pages.
+ *   Type:    Gotham. Gotham Black for headings, Gotham Book for text, tracked
+ *            capitals for URLs and labels.
+ *
+ * Gotham is a licensed font. Drop Point's licensed .woff2 files into
+ * public/fonts/ (names below) and they're used automatically; until then
+ * Montserrat, the closest free match, stands in.
+ *
+ * Every colour and font in the app comes from these tokens.
  */
+@font-face { font-family: 'Gotham'; src: url('/fonts/Gotham-Book.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Gotham'; src: url('/fonts/Gotham-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Gotham'; src: url('/fonts/Gotham-Black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+
 :root {
-  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Arial Narrow', 'Helvetica Neue', system-ui, sans-serif;
-  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-body: 'Gotham', 'Montserrat', system-ui, sans-serif;
+  --font-display: 'Gotham', 'Montserrat', system-ui, sans-serif;
+  --font-mono: 'Gotham', 'Montserrat', system-ui, sans-serif;
+  --display-weight: 900;
 
-  --brand: #111111;       /* primary brand colour (buttons, marks) */
-  --brand-ink: #ffffff;   /* text on --brand */
-  --accent: #e4002b;      /* highlight colour */
+  --orange: #fe5000;        /* Pantone Orange 021 C */
+  --yellow: #ffd700;        /* Pantone Yellow 012 C */
+  --gradient: linear-gradient(90deg, var(--orange), #f39a3c 55%, var(--yellow));
 
-  --bg: #f3f2ef;
+  --brand: #000000;         /* black panels */
+  --brand-ink: #ffffff;
+  --accent: var(--orange);
+  --accent-ink: #ffffff;
+
+  --bg: #ffffff;
   --panel: #ffffff;
-  --ink: #141414;
-  --muted: #6b6b70;
-  --line: #e2e0db;
-  --stage: #1d1d20;
+  --ink: #000000;
+  --muted: #5f5f5f;
+  --line: #e4e4e4;
+  --stage: #000000;
 
   --pass: #16794a;
   --pass-bg: #e3f5ea;
-  --warn: #9a5b00;
-  --warn-bg: #fff1d6;
+  --warn: #8a4b00;
+  --warn-bg: #fff3c4;
   --fail: #b42318;
   --fail-bg: #fde4e1;
-  --info: #3a4a6b;
-  --info-bg: #e8edf7;
+  --info: #3a3a3a;
+  --info-bg: #efefef;
 
-  --radius: 4px;
+  --radius: 0px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --brand: #f2f2f2;
-    --brand-ink: #111111;
-    --accent: #ff4d63;
-    --bg: #131315;
-    --panel: #1c1c1f;
-    --ink: #ededf0;
-    --muted: #9a9aa3;
-    --line: #2e2e33;
-    --stage: #0d0d0f;
+    --bg: #0b0b0b;
+    --panel: #141414;
+    --ink: #f5f5f5;
+    --muted: #a3a3a3;
+    --line: #2a2a2a;
+    --brand: #000000;
     --pass: #5fd394;
     --pass-bg: #143323;
-    --warn: #f2b65a;
-    --warn-bg: #3a2a10;
+    --warn: #ffd34d;
+    --warn-bg: #3a2c08;
     --fail: #ff8a80;
     --fail-bg: #3d1714;
-    --info: #a9b8da;
-    --info-bg: #1e2638;
+    --info: #cfcfcf;
+    --info-bg: #222222;
   }
 }
