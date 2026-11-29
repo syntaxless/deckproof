@@ -47,3 +47,6 @@ dialog h2 { font-size: 16px; }
 
 /* Small tracked labels use the label face. */
 .rec .label { font-family: var(--font-label); }
+
+/* A soft glow behind the deck so black griptape still reads on a dark stage. */
+.viewer { background: radial-gradient(ellipse 45% 55% at 50% 50%, color-mix(in srgb, var(--stage), #ffffff 34%), var(--stage) 100%); }

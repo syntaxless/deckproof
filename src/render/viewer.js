@@ -2,7 +2,6 @@
  * three.js viewer for the deck proof.
  */
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { buildDeckGeometry, surfaceZ, thicknessFor } from './deckGeometry.js';
 import { makePlyCanvas } from './textures.js';
@@ -26,11 +25,7 @@ export class DeckViewer {
     this.scene.add(key);
 
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.1, 500);
-    this.camera.up.set(0, 0, 1);
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.enableDamping = true;
-    this.controls.minDistance = 10;
-    this.controls.maxDistance = 150;
+    this.camera.up.set(0, 1, 0);
 
     // Display group: stand the deck up so the nose points up on screen.
     this.root = new THREE.Group();
@@ -46,16 +41,71 @@ export class DeckViewer {
     ply.wrapS = THREE.RepeatWrapping;
     this.materials.side.map = ply;
 
+    // The camera is fixed. The only interaction is dragging sideways to spin
+    // the deck around its long axis (nose to tail), with a little momentum.
+    this.spin = 0;          // current angle, radians (0 = graphic facing viewer)
+    this.spinTarget = null; // angle being eased to after a view button
+    this.spinVelocity = 0;  // radians per frame after a fling
+    this.bindDrag(this.renderer.domElement);
+
     this.onResize = () => this.resize();
     window.addEventListener('resize', this.onResize);
     new ResizeObserver(this.onResize).observe(container);
     this.resize();
     const loop = () => {
-      this.controls.update();
+      this.stepSpin();
       this.renderer.render(this.scene, this.camera);
       this.raf = requestAnimationFrame(loop);
     };
     loop();
+  }
+
+  bindDrag(el) {
+    el.style.touchAction = 'pan-y'; // vertical swipes still scroll the page on phones
+    el.style.cursor = 'grab';
+    let lastX = 0;
+    let lastT = 0;
+    let dragging = false;
+    const perPx = () => (Math.PI * 1.25) / Math.max(el.clientWidth, 1); // ~a full width drags 225 degrees
+    el.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastT = performance.now();
+      this.spinTarget = null;
+      this.spinVelocity = 0;
+      this.onUserSpin?.();
+      el.setPointerCapture(e.pointerId);
+      el.style.cursor = 'grabbing';
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const now = performance.now();
+      const delta = dx * perPx();
+      this.spin += delta;
+      this.spinVelocity = (delta / Math.max(now - lastT, 1)) * 16;
+      lastX = e.clientX;
+      lastT = now;
+    });
+    const end = () => {
+      dragging = false;
+      el.style.cursor = 'grab';
+      if (performance.now() - lastT > 80) this.spinVelocity = 0;
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+
+  stepSpin() {
+    if (this.spinTarget != null) {
+      const d = this.spinTarget - this.spin;
+      this.spin += d * 0.16;
+      if (Math.abs(d) < 0.002) { this.spin = this.spinTarget; this.spinTarget = null; }
+    } else if (Math.abs(this.spinVelocity) > 0.0005) {
+      this.spin += this.spinVelocity;
+      this.spinVelocity *= 0.94;
+    }
+    this.root.rotation.set(0, this.spin, 0);
   }
 
   resize() {
@@ -64,6 +114,7 @@ export class DeckViewer {
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    if (this.viewSet) this.fitCamera();
   }
 
   setShape(shape) {
@@ -116,27 +167,42 @@ export class DeckViewer {
     this.materials.top.needsUpdate = true;
   }
 
-  /** Camera presets: bottom, top, side, angle. */
-  setView(name) {
+  /**
+   * Preset views. The camera never moves; each view is a spin angle around
+   * the deck's long axis. animate eases there (view buttons); otherwise it
+   * jumps (proof snapshots).
+   */
+  setView(name, { animate = false } = {}) {
     this.viewSet = true;
+    this.fitCamera();
+    const angles = { bottom: 0, angle: -0.6, side: Math.PI / 2, top: Math.PI };
+    let target = angles[name] ?? 0;
+    // Take the short way round from wherever the user left it.
+    const TAU = Math.PI * 2;
+    target += Math.round((this.spin - target) / TAU) * TAU;
+    this.spinVelocity = 0;
+    if (animate) {
+      this.spinTarget = target;
+    } else {
+      this.spin = target;
+      this.spinTarget = null;
+      this.root.rotation.set(0, this.spin, 0);
+    }
+  }
+
+  /** Fixed camera, looking at the graphic, sized so the whole deck fits. */
+  fitCamera() {
     const L = (this.shape?.length ?? 32) * 1.12;
+    const W = (this.shape?.width ?? 8) * 1.6;
     const tanHalf = Math.tan(((this.camera.fov / 2) * Math.PI) / 180);
-    // Fit the deck's length to the viewport height (or width when sideways).
-    const d = Math.max(L / 2 / tanHalf, ((this.shape?.width ?? 8) * 1.6) / 2 / tanHalf / this.camera.aspect);
-    const presets = {
-      bottom: [0, 0, -d, 0, 1, 0],
-      top: [0, 0, d, 0, 1, 0],
-      side: [d * 1.2, 0, 1, 0, 0, 1],
-      angle: [-d * 0.55, -d * 0.35, -d * 0.6, 0, 0, 1],
-    };
-    const [x, y, z, ux, uy, uz] = presets[name] ?? presets.bottom;
-    this.camera.position.set(x, y, z);
-    this.camera.up.set(ux, uy, uz);
-    this.controls.target.set(0, 0, 0);
-    this.controls.update();
+    const d = Math.max(L / 2 / tanHalf, W / 2 / tanHalf / this.camera.aspect);
+    this.camera.position.set(0, 0, -d);
+    this.camera.up.set(0, 1, 0);
+    this.camera.lookAt(0, 0, 0);
   }
 
   snapshot() {
+    this.root.rotation.set(0, this.spin, 0);
     this.renderer.render(this.scene, this.camera);
     return this.renderer.domElement.toDataURL('image/png');
   }

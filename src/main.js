@@ -32,6 +32,7 @@ const state = {
 };
 
 const viewer = new DeckViewer($('#viewer'));
+viewer.onUserSpin = () => document.querySelectorAll('[data-view]').forEach((x) => x.classList.remove('active'));
 window.__deckProof = { state, viewer }; // handy for debugging and tests
 
 // ---- Deck picker --------------------------------------------------------------
@@ -139,7 +140,7 @@ document.querySelectorAll('[data-tab]').forEach((b) =>
 );
 document.querySelectorAll('[data-view]').forEach((b) =>
   b.addEventListener('click', () => {
-    viewer.setView(b.dataset.view);
+    viewer.setView(b.dataset.view, { animate: true });
     document.querySelectorAll('[data-view]').forEach((x) => x.classList.toggle('active', x === b));
   }),
 );
