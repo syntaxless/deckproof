@@ -1,7 +1,7 @@
 /*
  * Apex Laminates brand theme (style guide, July 2025).
  *
- *   Colours: #BE1E2D red, #141414 black, #F1F1F1 off-white.
+ *   Colors: #BE1E2D red, #141414 black, #F1F1F1 off-white.
  *   Type:    Pricemart Sign (primary, headings), DDC Hardware (secondary,
  *            labels), Proxima Nova Regular (body copy).
  *
@@ -9,7 +9,7 @@
  * used automatically. Until then free stand-ins are used: Permanent Marker for
  * Pricemart Sign, Bungee for DDC Hardware, Montserrat for Proxima Nova.
  *
- * Every colour and font in the app comes from these tokens. Active when
+ * Every color and font in the app comes from these tokens. Active when
  * <html data-brand="apex">; see src/config/brands.js.
  */
 @font-face { font-family: 'Pricemart Sign'; src: url('/fonts/PricemartSign.woff2') format('woff2'); font-display: swap; }

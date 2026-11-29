@@ -1,11 +1,11 @@
 /**
- * Spot colour separations: reading the inks out of production files.
+ * Spot color separations: reading the inks out of production files.
  *
- * Screen-printed and spot-colour work arrives as separations, one plate per
+ * Screen-printed and spot-color work arrives as separations, one plate per
  * ink. The ways customers send them (the same ones Apex's uploader accepts):
  *
  *   - PSD/PSB with spot channels (Channels panel > New Spot Channel)
- *   - PSD/PSB with one layer per ink, named after its Pantone colour
+ *   - PSD/PSB with one layer per ink, named after its Pantone color
  *   - TIFF with spot channels (saved with Spot Colors on)
  *   - PDF/X-4 (or an .ai saved with PDF compatibility) with Separation inks
  *
@@ -102,7 +102,7 @@ export function channelNames(res) {
 
 /**
  * Display info for each extra channel (1077, or older 1007): its display
- * colour, solidity and kind (alpha or spot).
+ * color, solidity and kind (alpha or spot).
  */
 export function channelDisplayInfo(res) {
   const out = [];
@@ -121,7 +121,7 @@ export function channelDisplayInfo(res) {
   return out;
 }
 
-/** Photoshop colour structure to sRGB [r, g, b]. */
+/** Photoshop color structure to sRGB [r, g, b]. */
 export function colorToRgb(space, c) {
   const clamp = (x) => Math.max(0, Math.min(255, Math.round(x)));
   switch (space) {
@@ -189,7 +189,7 @@ export function parsePsd(buffer) {
   const depth = v.getUint16(22);
   const mode = v.getUint16(24);
   let o = 26;
-  o += 4 + v.getUint32(o); // colour mode data
+  o += 4 + v.getUint32(o); // color mode data
   const resLen = v.getUint32(o);
   const resources = parseImageResources(bytes.subarray(o + 4, o + 4 + resLen));
   o += 4 + resLen;
@@ -274,7 +274,7 @@ export function unpackBits(src, start, len, dst, dstStart, dstLen) {
 
 /**
  * Turn a parsed PSD's merged image into RGBA, with spot channels overprinted
- * in their display colours (the merged image alone doesn't include them).
+ * in their display colors (the merged image alone doesn't include them).
  */
 export function psdToRgba(psd) {
   const { width, height, planes, mode, extra } = psd;
@@ -305,7 +305,7 @@ export function psdToRgba(psd) {
  * (Photoshop's convention for spot channels in PSD files).
  */
 export function overprintSpots(rgba, inks) {
-  // White ink is an underlay: lay it first so colours print over it.
+  // White ink is an underlay: lay it first so colors print over it.
   const ordered = [...inks].sort((a, b) => (isWhite(b) ? 1 : 0) - (isWhite(a) ? 1 : 0));
   for (const ink of ordered) {
     const [ir, ig, ib] = ink.rgb;
@@ -335,7 +335,7 @@ export function inkCoverage(plane, inverted = true, step = 7) {
   return total ? on / total : 0;
 }
 
-/** A rough preview colour when a file gives none. */
+/** A rough preview color when a file gives none. */
 export function guessInkRgb(name) {
   const c = classifyInk(name);
   if (c.kind === 'white') return [255, 255, 255];
@@ -351,7 +351,7 @@ export function guessInkRgb(name) {
  */
 export function summarizeInks(source, inks) {
   const list = inks.map((ink) => ({ ...classifyInk(ink.name), coverage: ink.coverage ?? null, rgb: ink.rgb ?? guessInkRgb(ink.name), source: ink.source ?? source }));
-  // White ink first (it's the underlay), then the colours in file order.
+  // White ink first (it's the underlay), then the colors in file order.
   list.sort((a, b) => (b.kind === 'white') - (a.kind === 'white'));
   return {
     source, // 'psd-channels' | 'psd-layers' | 'tiff-channels' | 'pdf'

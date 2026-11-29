@@ -45,7 +45,7 @@ export async function goodSample() {
   return toFile(c, 'sunset-9x34-300dpi.png');
 }
 
-/** Two-colour logo, small, for the direct screen path. */
+/** Two-color logo, small, for the direct screen path. */
 export async function logoSample() {
   const dpi = 300;
   const c = document.createElement('canvas');
@@ -69,7 +69,7 @@ export async function logoSample() {
 }
 
 /**
- * Common mistakes: low resolution (enlarged), RGB neon colours, the deck
+ * Common mistakes: low resolution (enlarged), RGB neon colors, the deck
  * outline and truck holes flattened in, and text right at the edge.
  */
 export async function problemSample(shapeId = 'mellow-8.0') {

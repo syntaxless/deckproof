@@ -15,7 +15,7 @@ export const PREFLIGHT_RULES = {
     rasterAccepted: ['image/jpeg', 'image/png', 'image/tiff'],
     rasterTolerated: ['image/webp', 'image/gif', 'image/bmp'],
     // Production files: layered Photoshop (PSD/PSB) and PDF, including
-    // PDF/X-4 and .ai files saved with PDF compatibility. Their spot colour
+    // PDF/X-4 and .ai files saved with PDF compatibility. Their spot color
     // separations are read too.
     productionAccepted: ['image/vnd.adobe.photoshop', 'application/pdf', 'application/postscript', 'application/illustrator'],
     vectorExtensions: ['ai', 'eps', 'pdf', 'svg'],
@@ -44,8 +44,8 @@ export const PREFLIGHT_RULES = {
     // Apex's production rule: files within 1% of the template size.
     aspectTolerance: 0.01,
     // Other artboards production accepts for standard decks. Apex builds spot
-    // colour transfers on a 9" x 33" artboard.
-    altArtboards: [{ width: 9, length: 33, name: '9" x 33" spot colour transfer' }],
+    // color transfers on a 9" x 33" artboard.
+    altArtboards: [{ width: 9, length: 33, name: '9" x 33" spot color transfer' }],
     // Layer names that are template or guide layers. Visible ones print.
     templateLayerPattern: '\\b(guides?|template|die ?lines?|cut ?lines?|trim ?lines?|outlines?|truck ?holes?|info)\\b',
     // [PD] "an extra .25inch of graphic area is required to compensate for
@@ -78,12 +78,12 @@ export const PREFLIGHT_RULES = {
     // [PD] submit in CMYK; RGB has a wider gamut than is printable.
     requireCmyk: false, // RGB is converted, so warn rather than fail.
     // [ASM] share of pixels outside the estimated coated-CMYK gamut that
-    // triggers a warning about colour shift.
+    // triggers a warning about color shift.
     outOfGamutWarnShare: 0.02,
   },
 
   complexity: {
-    // [ASM] colour clustering tolerance in RGB distance.
+    // [ASM] color clustering tolerance in RGB distance.
     paletteTolerance: 28,
     // [ASM] the palette is the fewest clusters covering this share of pixels.
     paletteCoverage: 0.985,
@@ -94,7 +94,7 @@ export const PREFLIGHT_RULES = {
 
   colorModes: {
     // Business rule (Apex Laminates / Point, decided 2026-11-27): recommend
-    // spot colours up to this many flat colours, CMYK process above it or
+    // spot colors up to this many flat colors, CMYK process above it or
     // whenever the art has gradients, fades or photos.
     maxSpotColors: 4,
   },
@@ -102,9 +102,9 @@ export const PREFLIGHT_RULES = {
   methods: {
     // [PD] Direct screen: "14 x 7.5 maximum print size between the truck holes".
     directScreenMax: { length: 14, width: 7.5 },
-    // [PD] Direct screen is for small 1-2 colour graphics and top prints.
+    // [PD] Direct screen is for small 1-2 color graphics and top prints.
     directScreenMaxColors: 2,
-    // [PD] Screen-printed transfer "works best for 1-2 solid full length print colours".
+    // [PD] Screen-printed transfer "works best for 1-2 solid full length print colors".
     screenTransferBestColors: 2,
     // [PD] in-stock program minimum. One-off samples are available.
     orderMinimum: 25,
@@ -122,34 +122,34 @@ export const PRINT_METHODS = {
   digital: {
     id: 'digital',
     name: 'Digital heat transfer',
-    summary: 'Full-colour print on a transfer sheet, heat-pressed so the ink bonds to the deck. Most artwork is best reproduced this way. No screen setup fees, single samples available.',
-    limits: ['Pantone colours are matched closely, not exactly', 'No metallic, pearlescent, fluorescent or glow inks', 'Knockout prints have limitations'],
+    summary: 'Full-color print on a transfer sheet, heat-pressed so the ink bonds to the deck. Most artwork is best reproduced this way. No screen setup fees, single samples available.',
+    limits: ['Pantone colors are matched closely, not exactly', 'No metallic, pearlescent, fluorescent or glow inks', 'Knockout prints have limitations'],
   },
   screenTransfer: {
     id: 'screenTransfer',
     name: 'Screen-printed heat transfer',
-    summary: 'One screen per colour (C, M, Y, K and white for process). For 1-2 solid full-board colours, exact Pantone, metallics and knockouts. Setup fees per screen.',
-    limits: ['No gradients, fades or photos', 'Every colour adds a screen and a setup fee'],
+    summary: 'One screen per color (C, M, Y, K and white for process). For 1-2 solid full-board colors, exact Pantone, metallics and knockouts. Setup fees per screen.',
+    limits: ['No gradients, fades or photos', 'Every color adds a screen and a setup fee'],
   },
   directScreen: {
     id: 'directScreen',
     name: 'Direct screen print',
-    summary: 'Ink screened straight onto the deck. For small 1-2 colour graphics and top prints.',
+    summary: 'Ink screened straight onto the deck. For small 1-2 color graphics and top prints.',
     limits: ['Maximum 14" x 7.5" between the truck holes', 'No full-board prints', 'No fine detail'],
   },
 };
 
-/** Spot colour vs CMYK process. [PD] Printing 101, Artwork Info. */
+/** Spot color vs CMYK process. [PD] Printing 101, Artwork Info. */
 export const COLOR_MODES = {
   spot: {
     id: 'spot',
-    name: 'Spot colours (Pantone)',
-    summary: 'Each colour is a Pantone Solid Coated swatch. Best for flat graphics with 4 or fewer colours: cleaner, more consistent colour.',
+    name: 'Spot colors (Pantone)',
+    summary: 'Each color is a Pantone Solid Coated swatch. Best for flat graphics with 4 or fewer colors: cleaner, more consistent color.',
   },
   process: {
     id: 'process',
     name: 'CMYK process',
-    summary: 'Colours are built from cyan, magenta, yellow and black. Needed for more than 4 colours, gradients, fades and photos.',
+    summary: 'Colors are built from cyan, magenta, yellow and black. Needed for more than 4 colors, gradients, fades and photos.',
   },
 };
 
@@ -158,24 +158,24 @@ export const FINISHES = {
   regular: {
     id: 'regular',
     name: 'Regular',
-    summary: 'Full white underlay, so colours print solid. Transparent areas print white.',
+    summary: 'Full white underlay, so colors print solid. Transparent areas print white.',
   },
   transparent: {
     id: 'transparent',
     name: 'Transparent',
-    summary: 'No white underlay. Wood grain shows through light colours and white areas are bare wood.',
+    summary: 'No white underlay. Wood grain shows through light colors and white areas are bare wood.',
   },
   knockout: {
     id: 'knockout',
     name: 'Knockout',
-    summary: 'White under each colour, none where the wood should show. Usually screen printed with high minimums.',
+    summary: 'White under each color, none where the wood should show. Usually screen printed with high minimums.',
   },
 };
 
 /**
- * Stocked bottom (background) pass colours. [PD] Point offers these but the
- * colour list is on a page we haven't read yet. [ASM] placeholder list:
- * replace names and hex values with Point's stocked colours.
+ * Stocked bottom (background) pass colors. [PD] Point offers these but the
+ * color list is on a page we haven't read yet. [ASM] placeholder list:
+ * replace names and hex values with Point's stocked colors.
  */
 export const BACKGROUNDS = {
   none: { id: 'none', name: 'None (natural maple)', hex: null },
@@ -188,7 +188,7 @@ export const BACKGROUNDS = {
 /** Veneer / wood options. [PD] Skateboard Manufacturing: available through a rep. */
 export const VENEERS = {
   maple: { id: 'maple', name: 'Natural maple', plyColors: ['#d9b98a', '#c9a473', '#e3c79b'], rep: false },
-  colored: { id: 'colored', name: 'Coloured veneers', plyColors: ['#d9b98a', '#2b6cb0', '#e3c79b', '#c53030', '#e3c79b', '#2f855a', '#d9b98a'], rep: true },
+  colored: { id: 'colored', name: 'Colored veneers', plyColors: ['#d9b98a', '#2b6cb0', '#e3c79b', '#c53030', '#e3c79b', '#2f855a', '#d9b98a'], rep: true },
   bamboo: { id: 'bamboo', name: 'Bamboo', plyColors: ['#d8c48f', '#c8b37a', '#e2d29f'], rep: true },
 };
 

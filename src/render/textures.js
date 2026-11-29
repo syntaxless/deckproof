@@ -72,7 +72,7 @@ export function makePlyCanvas(plies = 7, colors = ['#d9b98a', '#c9a473', '#e3c79
  * finish:     regular | transparent | knockout
  */
 const knockoutCache = new WeakMap();
-/** Copy of the art with its plain background colour made transparent. */
+/** Copy of the art with its plain background color made transparent. */
 function knockOutBackground(art, rgb, tolerance = 40) {
   const key = rgb.join(',');
   const cached = knockoutCache.get(art);
@@ -112,7 +112,7 @@ export function composeBottom({ art, shape, placement, finish = 'regular', heigh
     ctx.drawImage(makeWoodCanvas(256, 1024), 0, 0, c.width, c.height);
   }
   if (background) {
-    // Stocked background pass colour, printed under the graphic.
+    // Stocked background pass color, printed under the graphic.
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, c.width, c.height);
   }
@@ -131,8 +131,8 @@ export function composeBottom({ art, shape, placement, finish = 'regular', heigh
       ctx.drawImage(art, ax, ay, aw, al);
       ctx.globalCompositeOperation = 'source-over';
     } else {
-      // Knockout: wood (or the background colour) shows where the art is
-      // empty. A plain background colour in the file counts as empty.
+      // Knockout: wood (or the background color) shows where the art is
+      // empty. A plain background color in the file counts as empty.
       ctx.drawImage(knockoutColor ? knockOutBackground(art, knockoutColor) : art, ax, ay, aw, al);
     }
   }

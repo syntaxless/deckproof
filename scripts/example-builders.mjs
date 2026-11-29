@@ -1,5 +1,5 @@
 /**
- * Builders for spot colour example files (also used as test fixtures).
+ * Builders for spot color example files (also used as test fixtures).
  * They write real PSD, TIFF and PDF structures by hand so the readers in
  * src/analysis are tested against the actual file formats.
  *
@@ -111,7 +111,7 @@ export function psdWithSpotChannels(art = exampleArt(), { rle = true } = {}) {
   const planes = [...rgb, ...inks.map((ink) => ink.mask.map((v) => 255 - v))];
   const b = new Bytes();
   b.ascii('8BPS').u16(1).u8(0, 0, 0, 0, 0, 0).u16(planes.length).u32(h).u32(w).u16(8).u16(3);
-  b.u32(0); // colour mode data
+  b.u32(0); // color mode data
   const res = photoshopResources(inks.map((i) => i.name), inks.map((i) => i.rgb), art.dpi);
   b.u32(res.length).push(res);
   b.u32(0); // no layers
@@ -128,7 +128,7 @@ export function psdWithSpotChannels(art = exampleArt(), { rle = true } = {}) {
   return b.done();
 }
 
-// ---- PSD with one layer per Pantone colour ---------------------------------------------
+// ---- PSD with one layer per Pantone color ---------------------------------------------
 
 export function psdWithInkLayers(art = exampleArt()) {
   const { w, h, inks } = art;
@@ -143,7 +143,7 @@ export function psdWithInkLayers(art = exampleArt()) {
   const psd = {
     width: w, height: h,
     imageData: { width: w, height: h, data: comp },
-    // Bottom to top: white underlay, then colours.
+    // Bottom to top: white underlay, then colors.
     children: [layer(inks[2]), layer(inks[0]), layer(inks[1])],
     imageResources: { resolutionInfo: { horizontalResolution: art.dpi, horizontalResolutionUnit: 'PPI', widthUnit: 'Inches', verticalResolution: art.dpi, verticalResolutionUnit: 'PPI', heightUnit: 'Inches' } },
   };
@@ -249,6 +249,6 @@ export function pdfWithSpotInks() {
   objs.forEach((o, i) => { offsets.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });
   const xref = pdf.length;
   pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
-  pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R /Info << /Title (Spot colour example) >> >>\nstartxref\n${xref}\n%%EOF\n`;
+  pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R /Info << /Title (Spot color example) >> >>\nstartxref\n${xref}\n%%EOF\n`;
   return Uint8Array.from([...pdf].map((c) => c.charCodeAt(0) & 255));
 }

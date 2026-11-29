@@ -1,7 +1,7 @@
 /*
  * Point Distribution brand theme (2020 brand guidelines).
  *
- *   Colours: Pantone Orange 021 C and Yellow 012 C, plus an orange-to-yellow
+ *   Colors: Pantone Orange 021 C and Yellow 012 C, plus an orange-to-yellow
  *            gradient. Black panels with white text on white pages.
  *   Type:    Gotham. Gotham Black for headings, Gotham Book for text, tracked
  *            capitals for URLs and labels.
@@ -10,7 +10,7 @@
  * public/fonts/ (names below) and they're used automatically; until then
  * Montserrat, the closest free match, stands in.
  *
- * Every colour and font in the app comes from these tokens. Active when
+ * Every color and font in the app comes from these tokens. Active when
  * <html data-brand="point">; see src/config/brands.js.
  */
 @font-face { font-family: 'Gotham'; src: url('/fonts/Gotham-Book.woff2') format('woff2'); font-weight: 400; font-display: swap; }

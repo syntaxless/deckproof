@@ -59,7 +59,7 @@ export async function decodePsd(buffer, meta) {
       name: e.name, coverage: inkCoverage(e.plane, true), rgb: e.display?.rgb ?? guessInkRgb(e.name),
     })));
   } else {
-    // Layer-based separations: layers named after their Pantone colours.
+    // Layer-based separations: layers named after their Pantone colors.
     const inkLayers = layers.filter((l) => l.visible);
     const named = inkLayers.filter((l) => ['pantone', 'white'].includes(classifyInk(l.name).kind));
     if (named.length) {
@@ -286,7 +286,7 @@ export async function readPdfInks(buffer) {
   return { inks: [...inks.keys()], inkColors: Object.fromEntries(inks), colorSpaces, pdfx, fonts: [...fonts] };
 }
 
-/** Preview colour of a Separation ink: its tint transform at 100%. */
+/** Preview color of a Separation ink: its tint transform at 100%. */
 function separationRgb(ctx, arr, { PDFArray, PDFDict, PDFName, PDFStream }) {
   try {
     const alt = ctx.lookup(arr.get(2));

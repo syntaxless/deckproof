@@ -75,7 +75,7 @@ export function runPreflight(input, rules = PREFLIGHT_RULES) {
   const lumaAt = input.native?.luma ?? ((x, y) => sampleLuma(analysis, luma, x * (analysis.width / meta.pixelWidth), y * (analysis.height / meta.pixelHeight)));
   add(checkTemplateArtifacts(lumaAt, shape, placement, rules));
 
-  // ---- Colour ---------------------------------------------------------------
+  // ---- Color ---------------------------------------------------------------
   const oog = outOfGamutShare(analysis, 2);
   add(checkColorMode(meta, oog, rules));
 
@@ -91,7 +91,7 @@ export function runPreflight(input, rules = PREFLIGHT_RULES) {
   const contentSize = contentSizeInches(bounds, placement, shape);
 
   // A plain background around a smaller graphic is bare deck (or a stocked
-  // background colour), so it doesn't count as an ink colour.
+  // background color), so it doesn't count as an ink color.
   const sep = meta.separations;
   const inkColors = sep?.colorInks.length
     ? sep.colorInks.length
@@ -134,18 +134,18 @@ export function runPreflight(input, rules = PREFLIGHT_RULES) {
 // ---------------------------------------------------------------------------
 
 /**
- * Spot colour separations found in the file: ink names, unused plates,
- * white ink, and what happens to them with the chosen colour mode.
+ * Spot color separations found in the file: ink names, unused plates,
+ * white ink, and what happens to them with the chosen color mode.
  * Naming rules follow what production expects (and Apex's uploader):
  * Pantone Solid Coated names, "white"/"solid white" for white ink,
  * "black"/"solid black" for Pantone Black C.
  */
 export function checkInks(sep, colorMode, rules, meta = {}) {
-  const base = { id: 'spot-inks', title: 'Spot colour inks', source: 'Printing 101, Artwork Info' };
+  const base = { id: 'spot-inks', title: 'Spot color inks', source: 'Printing 101, Artwork Info' };
   if (!sep) {
     if (colorMode !== 'spot') return null;
-    const fmt = (meta.mime ?? '').includes('png') || (meta.mime ?? '').includes('jpeg') ? 'PNG and JPEG files can\'t hold spot colours, so ' : '';
-    return { ...base, status: 'info', detail: `No spot colour separations in this file. ${fmt}Production will match each flat colour to the closest Pantone Solid Coated ink.`, fix: 'For exact inks, send a PDF/X-4 with Pantone swatches, a PSD with spot channels or one layer per Pantone colour, or a TIFF with spot channels.' };
+    const fmt = (meta.mime ?? '').includes('png') || (meta.mime ?? '').includes('jpeg') ? 'PNG and JPEG files can\'t hold spot colors, so ' : '';
+    return { ...base, status: 'info', detail: `No spot color separations in this file. ${fmt}Production will match each flat color to the closest Pantone Solid Coated ink.`, fix: 'For exact inks, send a PDF/X-4 with Pantone swatches, a PSD with spot channels or one layer per Pantone color, or a TIFF with spot channels.' };
   }
   const how = { 'psd-channels': 'spot channels', 'psd-layers': 'layers', 'tiff-channels': 'spot channels', pdf: 'spot swatches' }[sep.source] ?? 'inks';
   const list = sep.inks.map((i) => i.label).join(', ');
@@ -159,15 +159,15 @@ export function checkInks(sep, colorMode, rules, meta = {}) {
   const detail = (lead) => [lead, ...notes].join(' ');
   if (unknown.length) {
     return { ...base, status: 'fail', detail: detail(`${sep.inks.length} ${how} found (${list}). Not a Pantone or ink name: ${unknown.map((i) => `"${i.name}"`).join(', ')}.`),
-      fix: `Name each ${how === 'layers' ? 'layer' : 'channel or swatch'} after its Pantone Solid Coated colour, e.g. "PANTONE 186 C". Use "white" for white ink and "black" for Pantone Black C. ${how === 'layers' ? 'Groups and a layer named "Background" are ignored.' : ''}`.trim() };
+      fix: `Name each ${how === 'layers' ? 'layer' : 'channel or swatch'} after its Pantone Solid Coated color, e.g. "PANTONE 186 C". Use "white" for white ink and "black" for Pantone Black C. ${how === 'layers' ? 'Groups and a layer named "Background" are ignored.' : ''}`.trim() };
   }
   if (uncoated.length || process.length || unused.length) {
     const issues = [];
     if (uncoated.length) issues.push(`${uncoated.map((i) => i.label).join(', ')} ${uncoated.length === 1 ? 'is' : 'are'} not a Solid Coated (C) swatch`);
-    if (process.length) issues.push(`${process.map((i) => i.name).join(', ')} ${process.length === 1 ? 'is a process colour' : 'are process colours'} saved as a spot ink`);
+    if (process.length) issues.push(`${process.map((i) => i.name).join(', ')} ${process.length === 1 ? 'is a process color' : 'are process colors'} saved as a spot ink`);
     if (unused.length) issues.push(`${unused.map((i) => i.label).join(', ')} ${unused.length === 1 ? 'has' : 'have'} nothing on ${unused.length === 1 ? 'it' : 'them'}`);
     return { ...base, status: 'warn', detail: detail(`${sep.inks.length} ${how} found (${list}). ${issues.join('; ')}.`),
-      fix: 'Use PANTONE+ Solid Coated swatches, keep them as Spot colours (not converted to process), and delete unused swatches or channels.' };
+      fix: 'Use PANTONE+ Solid Coated swatches, keep them as Spot colors (not converted to process), and delete unused swatches or channels.' };
   }
   return { ...base, status: 'pass', detail: detail(`${sep.inks.length} ${how} found: ${list}.`) };
 }
@@ -188,7 +188,7 @@ function checkFileType(meta, rules) {
     return { ...base, status: 'fail', detail: `File is ${(meta.bytes / 1048576).toFixed(0)} MB. The limit is ${Math.round(rules.files.maxBytes / 1048576)} MB.`, fix: 'Save a compressed JPEG or flattened TIFF, or a PDF/X-4 for vector art.' };
   }
   if (meta.format?.startsWith('PDF')) {
-    if (meta.pdfx) return { ...base, status: 'pass', detail: `${meta.format}. PDF/X-4 is the preferred format for vector and spot colour art.` };
+    if (meta.pdfx) return { ...base, status: 'pass', detail: `${meta.format}. PDF/X-4 is the preferred format for vector and spot color art.` };
     return { ...base, status: 'pass', detail: `${ext === 'ai' ? 'Illustrator file (PDF compatible)' : 'PDF'}. PDF/X-4 is preferred: in Illustrator, Save As PDF with the PDF/X-4:2008 preset.` };
   }
   if (meta.format === 'PSD' || meta.format === 'PSB') {
@@ -316,7 +316,7 @@ function checkBleed(z, placement, options, rules) {
     return { ...base, status: 'fail', detail: `The art doesn't reach past the deck edge in places (${(z.bleedUncovered * 100).toFixed(1)}% of the deck plus bleed has no art).`, fix: 'Extend the background past the deck outline to the full template size, or switch the fit to "Fill deck".' };
   }
   if (z.bleedBlankShare > 0.5 && z.dangerBlankShare < 0.3 && options.finish !== 'knockout') {
-    return { ...base, status: 'warn', detail: 'The art seems to stop at the deck outline, with white or empty space in the bleed. A small shift will show a white sliver along the edge.', fix: 'Carry the background colour or pattern out to the edge of the template.' };
+    return { ...base, status: 'warn', detail: 'The art seems to stop at the deck outline, with white or empty space in the bleed. A small shift will show a white sliver along the edge.', fix: 'Carry the background color or pattern out to the edge of the template.' };
   }
   return { ...base, status: 'pass', detail: 'Art extends past the deck edge into the bleed.' };
 }
@@ -381,9 +381,9 @@ function checkTemplateArtifacts(lumaAt, shape, placement, rules) {
       outer.push(pt(r * 2.4));
     }
     const mean = (v) => v.reduce((s, q) => s + q, 0) / v.length;
-    const centre = lumaAt(...deckToImage(placement, hx, hy));
+    const center = lumaAt(...deckToImage(placement, hx, hy));
     const o = mean(outer);
-    if (Math.abs(mean(ring) - o) > t.holeContrast || Math.abs((centre + mean(inner)) / 2 - o) > t.holeContrast) holeHits++;
+    if (Math.abs(mean(ring) - o) > t.holeContrast || Math.abs((center + mean(inner)) / 2 - o) > t.holeContrast) holeHits++;
   }
 
   const parts = [];
@@ -396,14 +396,14 @@ function checkTemplateArtifacts(lumaAt, shape, placement, rules) {
 }
 
 function checkColorMode(meta, oog, rules) {
-  const base = { id: 'color-mode', title: 'File colour space (CMYK)', source: 'Artwork Info, Printing 101' };
+  const base = { id: 'color-mode', title: 'File color space (CMYK)', source: 'Artwork Info, Printing 101' };
   const oogPct = (oog * 100).toFixed(1);
   if (meta.colorSpace === 'cmyk') return { ...base, status: 'pass', detail: 'File is CMYK.' };
-  if (meta.colorSpace === 'spot') return { ...base, status: 'pass', detail: 'File is built from spot colour inks only.' };
+  if (meta.colorSpace === 'spot') return { ...base, status: 'pass', detail: 'File is built from spot color inks only.' };
   if (meta.separations?.colorInks.length && !meta.separations.inks.some((i) => i.kind === 'process')) {
     return { ...base, status: 'pass', detail: `Spot inks are printed from the separations in your file. The ${meta.colorSpace === 'rgb' ? 'RGB' : meta.colorSpace.toUpperCase()} image is only used for the preview.` };
   }
-  if (meta.colorSpace === 'unknown' || meta.colorSpace === 'lab') return { ...base, status: 'info', detail: `Couldn't tell the file's colour space${meta.colorSpace === 'lab' ? ' (Lab)' : ''}. Colours will be converted to CMYK for print if needed.`, fix: 'Build the file in CMYK, or with Pantone Solid Coated spot colours.' };
+  if (meta.colorSpace === 'unknown' || meta.colorSpace === 'lab') return { ...base, status: 'info', detail: `Couldn't tell the file's color space${meta.colorSpace === 'lab' ? ' (Lab)' : ''}. Colors will be converted to CMYK for print if needed.`, fix: 'Build the file in CMYK, or with Pantone Solid Coated spot colors.' };
   const shift = oog > rules.color.outOfGamutWarnShare;
   const status = rules.color.requireCmyk ? 'fail' : 'warn';
   return {
@@ -411,8 +411,8 @@ function checkColorMode(meta, oog, rules) {
     status,
     detail:
       `File is ${meta.colorSpace === 'gray' ? 'grayscale' : 'RGB'}. It will be converted to CMYK for print.` +
-      (shift ? ` About ${oogPct}% of the art uses colours brighter than CMYK can print (estimate), so those will look duller.` : ' Colours look printable, so the shift should be small.'),
-    fix: 'Convert to CMYK in Photoshop or Illustrator and check the colours before submitting. For an exact brand colour, specify a Pantone Solid Coated swatch.',
+      (shift ? ` About ${oogPct}% of the art uses colors brighter than CMYK can print (estimate), so those will look duller.` : ' Colors look printable, so the shift should be small.'),
+    fix: 'Convert to CMYK in Photoshop or Illustrator and check the colors before submitting. For an exact brand color, specify a Pantone Solid Coated swatch.',
   };
 }
 
@@ -444,8 +444,8 @@ function contentSizeInches(bounds, placement, shape) {
 
 /**
  * Recommendation. Business rule: always a digital heat transfer (screen
- * methods are never suggested), and the colour choice is spot vs CMYK
- * process: spot for up to `maxSpotColors` flat colours, process above that
+ * methods are never suggested), and the color choice is spot vs CMYK
+ * process: spot for up to `maxSpotColors` flat colors, process above that
  * or for gradients, fades and photos.
  */
 export function recommendMethod(art, options = DEFAULT_OPTIONS, rules = PREFLIGHT_RULES) {
@@ -458,18 +458,18 @@ export function recommendMethod(art, options = DEFAULT_OPTIONS, rules = PREFLIGH
     reasons.push(`Your file is separated into ${sepInks} spot ink${sepInks === 1 ? '' : 's'} (${max} or fewer), so it prints with those exact inks.`);
   } else if (sepInks > max) {
     colorMode = 'process';
-    reasons.push(`Your file has ${sepInks} spot inks. More than ${max} spot colours should be printed as CMYK process, with each Pantone matched as closely as CMYK allows.`);
+    reasons.push(`Your file has ${sepInks} spot inks. More than ${max} spot colors should be printed as CMYK process, with each Pantone matched as closely as CMYK allows.`);
   } else if (art.hasGradients) {
     colorMode = 'process';
-    reasons.push('The art has gradients, fades or photo detail, which need CMYK process colour.');
+    reasons.push('The art has gradients, fades or photo detail, which need CMYK process color.');
   } else if (art.colors > max) {
     colorMode = 'process';
-    reasons.push(`The art uses about ${art.colors} colours. More than ${max} spot colours should be printed as CMYK process.`);
+    reasons.push(`The art uses about ${art.colors} colors. More than ${max} spot colors should be printed as CMYK process.`);
   } else {
     colorMode = 'spot';
-    reasons.push(`The art uses ${art.colors} flat colour${art.colors === 1 ? '' : 's'} (${max} or fewer), so spot colours give the cleanest, most consistent result. Specify each as a Pantone Solid Coated swatch.`);
+    reasons.push(`The art uses ${art.colors} flat color${art.colors === 1 ? '' : 's'} (${max} or fewer), so spot colors give the cleanest, most consistent result. Specify each as a Pantone Solid Coated swatch.`);
     if (art.background && art.background !== 'transparent' && !art.contentSize.fullBleed) {
-      reasons.push('The plain background around the graphic is counted separately: leave it as bare wood, or pick a stocked background colour.');
+      reasons.push('The plain background around the graphic is counted separately: leave it as bare wood, or pick a stocked background color.');
     }
   }
   reasons.push('Printed as a digital heat transfer, the way most deck art is best reproduced.');
@@ -484,21 +484,21 @@ export function recommendMethod(art, options = DEFAULT_OPTIONS, rules = PREFLIGH
 
 function colorModeCheck(mode, art, rules) {
   const max = rules.colorModes.maxSpotColors;
-  const base = { id: 'color-count', title: `Colours: ${COLOR_MODES[mode].name}`, source: 'Printing 101, Artwork Info' };
+  const base = { id: 'color-count', title: `Colors: ${COLOR_MODES[mode].name}`, source: 'Printing 101, Artwork Info' };
   if (mode === 'spot') {
     if (art.separations?.colorInks.length) {
       const n = art.separations.colorInks.length;
-      if (n > max) return { ...base, status: 'warn', detail: `${n} spot inks. More than ${max} spot colours should go to CMYK process.`, fix: `Reduce to ${max} inks, or switch to CMYK process.` };
+      if (n > max) return { ...base, status: 'warn', detail: `${n} spot inks. More than ${max} spot colors should go to CMYK process.`, fix: `Reduce to ${max} inks, or switch to CMYK process.` };
       return { ...base, status: 'pass', detail: `${n} spot ink${n === 1 ? '' : 's'}, separated in your file.` };
     }
-    if (art.hasGradients) return { ...base, status: 'fail', detail: 'Spot colours are flat, so gradients, fades and shading can\'t be printed with them.', fix: 'Switch to CMYK process, or redraw the art in flat colours.' };
-    if (art.colors > max) return { ...base, status: 'warn', detail: `About ${art.colors} colours found. More than ${max} spot colours should go to CMYK process.`, fix: `Reduce to ${max} colours, or switch to CMYK process.` };
-    return { ...base, status: 'pass', detail: `${art.colors} flat colour${art.colors === 1 ? '' : 's'}. Name each as a Pantone Solid Coated swatch, or it will be converted to the closest one.` };
+    if (art.hasGradients) return { ...base, status: 'fail', detail: 'Spot colors are flat, so gradients, fades and shading can\'t be printed with them.', fix: 'Switch to CMYK process, or redraw the art in flat colors.' };
+    if (art.colors > max) return { ...base, status: 'warn', detail: `About ${art.colors} colors found. More than ${max} spot colors should go to CMYK process.`, fix: `Reduce to ${max} colors, or switch to CMYK process.` };
+    return { ...base, status: 'pass', detail: `${art.colors} flat color${art.colors === 1 ? '' : 's'}. Name each as a Pantone Solid Coated swatch, or it will be converted to the closest one.` };
   }
   if (!art.hasGradients && art.colors <= max) {
-    return { ...base, status: 'info', detail: `Only ${art.colors} flat colour${art.colors === 1 ? '' : 's'}: spot colours would give cleaner, more consistent colour.` };
+    return { ...base, status: 'info', detail: `Only ${art.colors} flat color${art.colors === 1 ? '' : 's'}: spot colors would give cleaner, more consistent color.` };
   }
-  return { ...base, status: 'pass', detail: 'CMYK process handles any number of colours, gradients and photos.' };
+  return { ...base, status: 'pass', detail: 'CMYK process handles any number of colors, gradients and photos.' };
 }
 
 function methodChecks(method, art, options, rules) {
@@ -509,16 +509,16 @@ function methodChecks(method, art, options, rules) {
     if (art.contentSize.fullBleed || art.contentSize.length > m.directScreenMax.length || art.contentSize.width > m.directScreenMax.width) {
       out.push({ ...base, status: 'fail', detail: `Direct screen prints are limited to ${m.directScreenMax.width}" x ${m.directScreenMax.length}" between the truck holes. This art covers ${art.contentSize.width.toFixed(1)}" x ${art.contentSize.length.toFixed(1)}".`, fix: 'Use a digital heat transfer for full-deck art.' });
     } else if (art.colors > m.directScreenMaxColors || art.hasGradients) {
-      out.push({ ...base, status: 'warn', detail: 'Direct screen works best for one or two solid colours without fine detail.', fix: 'Simplify to 1-2 solid colours or use a digital heat transfer.' });
+      out.push({ ...base, status: 'warn', detail: 'Direct screen works best for one or two solid colors without fine detail.', fix: 'Simplify to 1-2 solid colors or use a digital heat transfer.' });
     } else out.push({ ...base, status: 'pass', detail: 'Small, simple graphic that suits direct screen.' });
   } else if (method === 'screenTransfer') {
     if (art.hasGradients) {
-      out.push({ ...base, status: 'fail', detail: 'Screen printing can\'t reproduce gradients, fades, shading or photos.', fix: 'Use a digital heat transfer, or redraw the art in solid colours.' });
+      out.push({ ...base, status: 'fail', detail: 'Screen printing can\'t reproduce gradients, fades, shading or photos.', fix: 'Use a digital heat transfer, or redraw the art in solid colors.' });
     } else if (art.colors > m.screenTransferBestColors) {
-      out.push({ ...base, status: 'warn', detail: `${art.colors} colours means ${art.colors} screens and setup fees. Screen works best with 1-2 solid colours.`, fix: 'Reduce colours, or use a digital heat transfer.' });
-    } else out.push({ ...base, status: 'pass', detail: `${art.colors} solid colour${art.colors === 1 ? '' : 's'}, which suits a screen-printed transfer.` });
+      out.push({ ...base, status: 'warn', detail: `${art.colors} colors means ${art.colors} screens and setup fees. Screen works best with 1-2 solid colors.`, fix: 'Reduce colors, or use a digital heat transfer.' });
+    } else out.push({ ...base, status: 'pass', detail: `${art.colors} solid color${art.colors === 1 ? '' : 's'}, which suits a screen-printed transfer.` });
   } else {
-    out.push({ ...base, status: 'pass', detail: 'Digital handles any number of colours, gradients and photos.' });
+    out.push({ ...base, status: 'pass', detail: 'Digital handles any number of colors, gradients and photos.' });
   }
   if (options.quantity < m.orderMinimum) {
     out.push({ id: 'quantity', title: 'Order quantity', status: 'info', source: 'Skateboard Manufacturing', detail: `Production orders start at ${m.orderMinimum} decks. A one-off sample deck is available.` });
@@ -531,16 +531,16 @@ function optionChecks(method, art, options) {
   const extras = options.extras ?? {};
   const screenExtras = Object.values(EXTRAS).filter((e) => e.needsScreen && extras[e.id]);
   if (screenExtras.length && method === 'digital') {
-    out.push({ id: 'extras', title: 'Specialty inks and foil', status: 'warn', source: 'Artwork Info, Skateboard Manufacturing', detail: `${screenExtras.map((e) => e.name).join(' and ')} can't be printed digitally, so they're added as a screen-printed layer. That combines methods, with bigger minimums and extra cost.`, fix: 'A rep confirms this before production. Put the specialty colour on its own layer in your file.' });
+    out.push({ id: 'extras', title: 'Specialty inks and foil', status: 'warn', source: 'Artwork Info, Skateboard Manufacturing', detail: `${screenExtras.map((e) => e.name).join(' and ')} can't be printed digitally, so they're added as a screen-printed layer. That combines methods, with bigger minimums and extra cost.`, fix: 'A rep confirms this before production. Put the specialty color on its own layer in your file.' });
   }
   if (extras.woodBurn) out.push({ id: 'wood-burn', title: 'Wood burn', status: 'info', source: 'Skateboard Manufacturing', detail: 'Wood burn is arranged through a rep.' });
-  if (options.veneer && options.veneer !== 'maple') out.push({ id: 'veneer', title: 'Veneer', status: 'info', source: 'Skateboard Manufacturing', detail: 'Coloured veneers and bamboo are available through a rep.' });
+  if (options.veneer && options.veneer !== 'maple') out.push({ id: 'veneer', title: 'Veneer', status: 'info', source: 'Skateboard Manufacturing', detail: 'Colored veneers and bamboo are available through a rep.' });
   if (options.background && options.background !== 'none') {
     const bg = BACKGROUNDS[options.background]?.name ?? options.background;
     if (art.contentSize.fullBleed && options.finish === 'regular') {
-      out.push({ id: 'background', title: `Background colour: ${bg}`, status: 'warn', source: 'Skateboard Manufacturing', detail: 'The artwork covers the whole deck with a white underlay, so the background colour won\'t show.', fix: 'Use a background colour with a small graphic, or choose the Transparent or Knockout finish.' });
+      out.push({ id: 'background', title: `Background color: ${bg}`, status: 'warn', source: 'Skateboard Manufacturing', detail: 'The artwork covers the whole deck with a white underlay, so the background color won\'t show.', fix: 'Use a background color with a small graphic, or choose the Transparent or Knockout finish.' });
     } else {
-      out.push({ id: 'background', title: `Background colour: ${bg}`, status: 'pass', detail: 'The stocked background colour shows wherever the artwork is empty.', source: 'Skateboard Manufacturing' });
+      out.push({ id: 'background', title: `Background color: ${bg}`, status: 'pass', detail: 'The stocked background color shows wherever the artwork is empty.', source: 'Skateboard Manufacturing' });
     }
   }
   return out;
@@ -549,13 +549,13 @@ function optionChecks(method, art, options) {
 function finishCheck(method, options, art) {
   const base = { id: 'finish', title: `Finish: ${FINISHES[options.finish].name}`, source: 'Skateboard Manufacturing, print options' };
   if (options.finish === 'knockout' && Array.isArray(art?.background)) {
-    return { ...base, status: method === 'digital' ? 'warn' : 'info', detail: `The plain background colour in your file (#${art.background.map((v) => v.toString(16).padStart(2, '0')).join('')}) is treated as bare wood.${method === 'digital' ? ' Knockout is usually screen printed with high minimums; digital knockout has limitations.' : ''}`, fix: 'For exact control, export the art with a transparent background.' };
+    return { ...base, status: method === 'digital' ? 'warn' : 'info', detail: `The plain background color in your file (#${art.background.map((v) => v.toString(16).padStart(2, '0')).join('')}) is treated as bare wood.${method === 'digital' ? ' Knockout is usually screen printed with high minimums; digital knockout has limitations.' : ''}`, fix: 'For exact control, export the art with a transparent background.' };
   }
   if (options.finish === 'knockout' && method === 'digital') {
     return { ...base, status: 'warn', detail: 'Knockout is usually screen printed with high minimums. Digital knockout is possible but has many limitations.', fix: 'Confirm with a rep, or use the Regular or Transparent finish.' };
   }
   if (options.finish === 'transparent') {
-    return { ...base, status: 'info', detail: 'Wood grain shows through light colours and white prints as bare wood. Preview the proof with the wood grain on.', fix: 'To simulate it yourself, set the art to Multiply over a maple texture.' };
+    return { ...base, status: 'info', detail: 'Wood grain shows through light colors and white prints as bare wood. Preview the proof with the wood grain on.', fix: 'To simulate it yourself, set the art to Multiply over a maple texture.' };
   }
   return { ...base, status: 'pass', detail: FINISHES[options.finish].summary };
 }
@@ -596,7 +596,7 @@ export function distanceGrid(shape, cell = 0.0625) {
 
 /**
  * Top print review. [PD] Top prints are direct screen printed: small 1-2
- * colour graphics, at most 14" x 7.5" between the truck holes.
+ * color graphics, at most 14" x 7.5" between the truck holes.
  * The top art is fitted inside that box, centered on the deck.
  */
 export function runTopPrintPreflight({ meta, analysis }, rules = PREFLIGHT_RULES) {
@@ -617,10 +617,10 @@ export function runTopPrintPreflight({ meta, analysis }, rules = PREFLIGHT_RULES
   const grad = gradientShare(analysis) > rules.complexity.gradientShare;
   checks.push(
     grad
-      ? { ...base, id: 'top-colors', title: 'Top print colours', status: 'fail', detail: 'Top prints are screen printed, so gradients, shading and photos can\'t be reproduced.', fix: 'Use 1-2 flat colours.' }
+      ? { ...base, id: 'top-colors', title: 'Top print colors', status: 'fail', detail: 'Top prints are screen printed, so gradients, shading and photos can\'t be reproduced.', fix: 'Use 1-2 flat colors.' }
       : colors > m.directScreenMaxColors
-        ? { ...base, id: 'top-colors', title: 'Top print colours', status: 'warn', detail: `About ${colors} colours. Top prints work best with 1-2 solid colours.`, fix: 'Reduce to 1-2 flat colours.' }
-        : { ...base, id: 'top-colors', title: 'Top print colours', status: 'pass', detail: `${colors} solid colour${colors === 1 ? '' : 's'}.` },
+        ? { ...base, id: 'top-colors', title: 'Top print colors', status: 'warn', detail: `About ${colors} colors. Top prints work best with 1-2 solid colors.`, fix: 'Reduce to 1-2 flat colors.' }
+        : { ...base, id: 'top-colors', title: 'Top print colors', status: 'pass', detail: `${colors} solid color${colors === 1 ? '' : 's'}.` },
   );
   checks.push({ ...base, id: 'top-size', title: 'Top print size', status: 'info', detail: `Fitted inside the ${box.width}" x ${box.length}" area between the truck holes (${(meta.pixelWidth * k).toFixed(1)}" x ${(meta.pixelHeight * k).toFixed(1)}").` });
   return { checks, box, inchesPerPixel: k, artWidth: meta.pixelWidth * k, artLength: meta.pixelHeight * k };

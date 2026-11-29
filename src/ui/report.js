@@ -57,7 +57,7 @@ export function renderReport(el, report, { shape, options, top, topReport }) {
       ${rec.notes?.length ? `<div class="alt">${rec.notes.map(esc).join(' ')}</div>` : ''}
     </div>
 
-    <div class="stats">${s.vector ? 'Vector art' : `${Math.round(s.dpi)} dpi at print size`} · ${s.separations ? `${s.separations.inks.length} separated ink${s.separations.inks.length === 1 ? '' : 's'}` : `about ${s.colors} colour${s.colors === 1 ? '' : 's'}${s.totalColors > s.colors ? ' plus background' : ''}${s.gradientShare > 0.12 ? ', with gradients' : ''}`} · art covers ${s.contentSize.width.toFixed(1)}" x ${s.contentSize.length.toFixed(1)}"</div>
+    <div class="stats">${s.vector ? 'Vector art' : `${Math.round(s.dpi)} dpi at print size`} · ${s.separations ? `${s.separations.inks.length} separated ink${s.separations.inks.length === 1 ? '' : 's'}` : `about ${s.colors} color${s.colors === 1 ? '' : 's'}${s.totalColors > s.colors ? ' plus background' : ''}${s.gradientShare > 0.12 ? ', with gradients' : ''}`} · art covers ${s.contentSize.width.toFixed(1)}" x ${s.contentSize.length.toFixed(1)}"</div>
     ${s.separations ? inkList(s.separations) : `<div class="swatches">${s.palette.map((c) => `<span title="${c.hex} · ${(c.share * 100).toFixed(0)}%" style="background:${c.hex}"></span>`).join('')}</div>`}
 
     <ul class="checks">${checkList(report.checks)}</ul>
