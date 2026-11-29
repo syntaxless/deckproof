@@ -23,7 +23,7 @@ describe('classifyInk', () => {
 
 describe('PSD spot channels', () => {
   for (const rle of [false, true]) {
-    it(`reads names, colours and coverage (${rle ? 'RLE' : 'raw'})`, () => {
+    it(`reads names, colors and coverage (${rle ? 'RLE' : 'raw'})`, () => {
       const bytes = psdWithSpotChannels(art, { rle });
       const psd = parsePsd(bytes.buffer);
       expect(psd.width).toBe(art.w);
@@ -36,7 +36,7 @@ describe('PSD spot channels', () => {
       const expected = art.inks[0].mask.reduce((n, v) => n + (v > 12), 0) / art.inks[0].mask.length;
       expect(cov).toBeCloseTo(expected, 3);
       const rgba = psdToRgba(psd);
-      // Centre of the circle shows the Pantone red.
+      // Center of the circle shows the Pantone red.
       const i = (Math.round(art.h * 0.36) * art.w + Math.round(art.w / 2)) * 4;
       expect([rgba[i], rgba[i + 1], rgba[i + 2]]).toEqual([200, 16, 46]);
     });
@@ -94,7 +94,7 @@ describe('checkInks', () => {
     expect(checkInks(sep, 'spot', rules).status).toBe('warn');
   });
   it('explains missing separations for spot printing', () => {
-    expect(checkInks(null, 'spot', rules, { mime: 'image/png' }).detail).toContain("can't hold spot colours");
+    expect(checkInks(null, 'spot', rules, { mime: 'image/png' }).detail).toContain("can't hold spot colors");
     expect(checkInks(null, 'process', rules)).toBeNull();
   });
 });

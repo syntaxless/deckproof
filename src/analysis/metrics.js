@@ -32,7 +32,7 @@ export function alphaStats(img) {
 }
 
 /**
- * Dominant palette: the fewest colour clusters that cover `coverage` of the
+ * Dominant palette: the fewest color clusters that cover `coverage` of the
  * opaque pixels. Returns clusters sorted by share.
  */
 export function palette(img, tolerance = 28, coverage = 0.985) {
@@ -170,7 +170,7 @@ export function sharpness(img, luma = lumaArray(img)) {
   return s1 / s2;
 }
 
-// ---- Colour gamut estimate ----------------------------------------------
+// ---- Color gamut estimate ----------------------------------------------
 
 function srgbToLinear(c) {
   c /= 255;
@@ -192,7 +192,7 @@ export function rgbToLab(r, g, b) {
 }
 
 // Rough maximum chroma of coated CMYK (FOGRA39/GRACoL-like) by Lab hue angle.
-// This is an estimate for flagging, not a colour-managed proof.
+// This is an estimate for flagging, not a color-managed proof.
 const CMYK_MAX_CHROMA = [
   [0, 78], [30, 82], [60, 86], [90, 94], [120, 84], [150, 70], [180, 52],
   [210, 50], [240, 56], [270, 60], [300, 64], [330, 74], [360, 78],
@@ -232,7 +232,7 @@ export function outOfGamutShare(img, step = 1) {
 
 /**
  * Bounding box of the "content": pixels that are opaque and differ from the
- * background colour (taken from the image border). Normalised 0-1 coords.
+ * background color (taken from the image border). Normalized 0-1 coords.
  */
 export function contentBounds(img, tolerance = 30) {
   const { width, height, data } = img;

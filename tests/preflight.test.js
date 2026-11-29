@@ -143,7 +143,7 @@ describe('preflight', () => {
     expect(status(runPreflight({ meta: meta(2700, 10200), analysis: art, shape }), 'bleed')).toBe('warn');
   });
 
-  it('recognises CMYK files', () => {
+  it('recognizes CMYK files', () => {
     const r = runPreflight({ meta: meta(2700, 10200, { colorSpace: 'cmyk', mime: 'image/jpeg' }), analysis: gradientArt, shape });
     expect(status(r, 'color-mode')).toBe('pass');
   });
@@ -166,16 +166,16 @@ describe('recommendation: spot vs CMYK process, never screen', () => {
       }
     }
   });
-  it('spot colours for 4 or fewer flat colours', () => {
+  it('spot colors for 4 or fewer flat colors', () => {
     const r = runPreflight({ meta: meta(2700, 10200), analysis: twoColorFull, shape });
     expect(r.recommendation.colorMode).toBe('spot');
     expect(status(r, 'color-count')).toBe('pass');
   });
-  it('CMYK process above 4 colours or with gradients', () => {
+  it('CMYK process above 4 colors or with gradients', () => {
     expect(runPreflight({ meta: meta(2700, 10200), analysis: sixColor, shape }).recommendation.colorMode).toBe('process');
     expect(runPreflight({ meta: meta(2700, 10200), analysis: gradientArt, shape }).recommendation.colorMode).toBe('process');
   });
-  it('flags spot colours chosen for art that needs process', () => {
+  it('flags spot colors chosen for art that needs process', () => {
     expect(status(runPreflight({ meta: meta(2700, 10200), analysis: gradientArt, shape, options: { colorMode: 'spot' } }), 'color-count')).toBe('fail');
     expect(status(runPreflight({ meta: meta(2700, 10200), analysis: sixColor, shape, options: { colorMode: 'spot' } }), 'color-count')).toBe('warn');
   });
@@ -189,7 +189,7 @@ describe('recommendation: spot vs CMYK process, never screen', () => {
     expect(status(runPreflight({ meta: meta(2700, 10200), analysis: twoColorFull, shape, options: { method: 'directScreen' } }), 'method-fit')).toBe('fail');
     expect(status(runPreflight({ meta: meta(2700, 10200), analysis: smallLogo, shape, options: { method: 'directScreen' } }), 'method-fit')).toBe('pass');
   });
-  it('warns when a background colour is hidden under full-bleed art', () => {
+  it('warns when a background color is hidden under full-bleed art', () => {
     const r = runPreflight({ meta: meta(2700, 10200), analysis: twoColorFull, shape, options: { background: 'black' } });
     expect(status(r, 'background')).toBe('warn');
   });
@@ -212,13 +212,13 @@ describe('metrics', () => {
     expect(sharpness(crisp)).toBeGreaterThan(1.6);
     expect(sharpness(soft)).toBeLessThan(1.4);
   });
-  it('flags neon RGB colours as out of CMYK gamut but not neutrals', () => {
+  it('flags neon RGB colors as out of CMYK gamut but not neutrals', () => {
     expect(outOfGamutShare(makeImg(10, 10, () => [0, 0, 255]))).toBe(1);
     expect(outOfGamutShare(makeImg(10, 10, () => [0, 255, 100]))).toBe(1);
     expect(outOfGamutShare(makeImg(10, 10, () => [128, 128, 128]))).toBe(0);
     expect(outOfGamutShare(makeImg(10, 10, () => [180, 60, 50]))).toBe(0);
   });
-  it('counts palette colours and detects gradients', () => {
+  it('counts palette colors and detects gradients', () => {
     expect(palette(makeImg(50, 50, (x) => (x < 25 ? [0, 0, 0] : [255, 0, 0]))).count).toBe(2);
     expect(gradientShare(gradientArt)).toBeGreaterThan(0.12);
     expect(gradientShare(makeImg(50, 50, (x) => (x < 25 ? [0, 0, 0] : [255, 0, 0])))).toBeLessThan(0.05);

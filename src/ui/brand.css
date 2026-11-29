@@ -1,4 +1,4 @@
-/* Brand layer on top of styles.css. Colours and fonts come from the active theme file. */
+/* Brand layer on top of styles.css. Colors and fonts come from the active theme file. */
 h2, h3, .brand .mark, .verdict h3, .rec h3 {
   font-family: var(--font-display);
 }

@@ -270,7 +270,7 @@ function refresh() {
     const t0 = performance.now();
     state.report = runPreflight({ ...art, shape: state.shape, options: state.options });
     state.report.ms = Math.round(performance.now() - t0);
-    // The knockout preview depends on the detected background colour.
+    // The knockout preview depends on the detected background color.
     if (state.options.finish === 'knockout') viewer.setBottomTexture(composeBottom(bottomArgs()));
     renderAll();
   }, 30);

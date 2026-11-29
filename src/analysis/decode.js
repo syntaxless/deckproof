@@ -9,7 +9,7 @@ import { decodePsd, decodePdf, tiffSpots } from './decodeProduction.js';
 const MAX_ANALYSIS_PIXELS = 1_600_000;
 const MAX_TEXTURE = 4096;
 
-/** Read header metadata (colour space, embedded dpi, size) without decoding pixels. */
+/** Read header metadata (color space, embedded dpi, size) without decoding pixels. */
 export function parseImageMeta(buffer, mime) {
   const v = new DataView(buffer);
   const meta = { colorSpace: 'unknown', embeddedDpi: null, pixelWidth: 0, pixelHeight: 0 };

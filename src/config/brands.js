@@ -11,8 +11,8 @@
  *   "Not sure / no rep yet" only, and the rep is assigned after ordering.
  * maxUploadMB: largest artwork file accepted.
  *
- * Colours and fonts live in src/ui/theme-<id>.css. Logos go in
- * public/brand/<id>/logo.svg (the white version, for the coloured top bar).
+ * Colors and fonts live in src/ui/theme-<id>.css. Logos go in
+ * public/brand/<id>/logo.svg (the white version, for the colored top bar).
  */
 export const BRANDS = {
   point: {
