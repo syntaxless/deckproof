@@ -227,6 +227,8 @@ async function loadFile(file) {
   $('#download-proof').disabled = false;
   $('#order-open').disabled = false;
   refresh();
+  // One-column layout: bring the proof into view once the art is in.
+  if (matchMedia('(max-width: 1100px)').matches) $('.stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 async function loadTopFile(file) {
