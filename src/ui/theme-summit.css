@@ -1,0 +1,70 @@
+/*
+ * Summit theme. Summit's colours are light blue and white; there's no full
+ * brand guide yet, so the exact blue, fonts and logo are placeholders.
+ * Text on light blue uses a deep blue ink so it stays readable.
+ * Token names match theme-point.css and theme-apex.css.
+ * Active when <html data-brand="summit">.
+ */
+:root[data-brand="summit"] {
+  --font-body: 'Montserrat', system-ui, sans-serif;
+  --font-display: 'Montserrat', system-ui, sans-serif;
+  --font-mark: var(--font-display);
+  --font-label: var(--font-body);
+  --font-ui: var(--font-body);
+  --font-mono: var(--font-body);
+  --display-weight: 700;
+
+  --light-blue: #6ec1ea;
+  --deep-blue: #0b2e44;
+
+  --brand: var(--deep-blue);
+  --brand-ink: #ffffff;
+  --accent: var(--light-blue);
+  --accent-ink: var(--deep-blue);
+  --accent-hover: #4fb0e2;
+  --highlight: var(--light-blue);
+  --stripe: #ffffff;
+  --gradient: var(--accent);
+  --topbar: var(--light-blue);
+  --topbar-ink: var(--deep-blue);
+  --topbar-sub: var(--deep-blue);
+  --topbar-line: rgba(11, 46, 68, 0.5);
+  --topbar-cta: #ffffff;
+  --topbar-cta-ink: var(--deep-blue);
+  --topbar-cta-hover: #e8f6fd;
+
+  --bg: #f2f9fd;
+  --panel: #ffffff;
+  --ink: var(--deep-blue);
+  --muted: #5a6572;
+  --line: #dde2e7;
+  --stage: var(--deep-blue);
+
+  --pass: #16794a;
+  --pass-bg: #e3f5ea;
+  --warn: #8a4b00;
+  --warn-bg: #fff3c4;
+  --fail: #b42318;
+  --fail-bg: #fde4e1;
+  --info: #3a3a3a;
+  --info-bg: #eceff2;
+
+  --radius: 4px;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-brand="summit"] {
+    --bg: #0d1116;
+    --panel: #151b22;
+    --ink: #eef2f6;
+    --muted: #9aa5b1;
+    --line: #26303a;
+    --pass: #5fd394;
+    --pass-bg: #143323;
+    --warn: #ffd34d;
+    --warn-bg: #3a2c08;
+    --fail: #ff8a80;
+    --fail-bg: #3d1714;
+    --info: #cfcfcf;
+    --info-bg: #222a33;
+  }
+}

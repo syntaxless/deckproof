@@ -10,17 +10,21 @@
  * public/fonts/ (names below) and they're used automatically; until then
  * Montserrat, the closest free match, stands in.
  *
- * Every colour and font in the app comes from these tokens.
+ * Every colour and font in the app comes from these tokens. Active when
+ * <html data-brand="point">; see src/config/brands.js.
  */
 @font-face { font-family: 'Gotham'; src: url('/fonts/Gotham-Book.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Gotham'; src: url('/fonts/Gotham-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 @font-face { font-family: 'Gotham'; src: url('/fonts/Gotham-Black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
 
-:root {
+:root[data-brand="point"] {
   --font-body: 'Gotham', 'Montserrat', system-ui, sans-serif;
   --font-display: 'Gotham', 'Montserrat', system-ui, sans-serif;
   --font-mono: 'Gotham', 'Montserrat', system-ui, sans-serif;
   --display-weight: 900;
+  --font-mark: var(--font-display);
+  --font-label: var(--font-body);
+  --font-ui: var(--font-display);
 
   --orange: #fe5000;        /* Pantone Orange 021 C */
   --yellow: #ffd700;        /* Pantone Yellow 012 C */
@@ -30,6 +34,16 @@
   --brand-ink: #ffffff;
   --accent: var(--orange);
   --accent-ink: #ffffff;
+  --accent-hover: #e04700;
+  --highlight: var(--yellow);
+  --stripe: var(--gradient);
+  --topbar: #000000;
+  --topbar-ink: #ffffff;
+  --topbar-sub: #bdbdbd;
+  --topbar-line: #555555;
+  --topbar-cta: var(--orange);
+  --topbar-cta-ink: #ffffff;
+  --topbar-cta-hover: #e04700;
 
   --bg: #ffffff;
   --panel: #ffffff;
@@ -50,7 +64,7 @@
   --radius: 0px;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root[data-brand="point"] {
     --bg: #0b0b0b;
     --panel: #141414;
     --ink: #f5f5f5;

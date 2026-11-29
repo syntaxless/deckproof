@@ -11,6 +11,6 @@
  */
 export const ORDER_CONFIG = {
   endpoint: null,
-  // Shown on the confirmation screen.
-  contactNote: 'A Point rep will review your proof and confirm pricing before anything is printed.',
+  // Shown on the confirmation screen. {rep} becomes the brand's rep, e.g. "Point rep".
+  contactNote: 'A {rep} will review your proof and confirm pricing before anything is printed.',
 };

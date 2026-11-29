@@ -27,7 +27,8 @@ Use the "Or try" buttons to load sample artwork: print-ready art, a 2-colour log
 | `src/config/shapes.js` | **Deck shape catalog.** Add or edit shapes here: size, wheelbase, nose/tail, concave, kicks, end profile, bleed canvas, truck hole pattern. A shape can also use an explicit outline polygon from a vector file. |
 | `src/config/preflight-rules.js` | **Preflight thresholds and every print option** (methods, spot/CMYK, finishes, background colours, veneers, add-ons, top side). Every value is tagged with where it came from. |
 | `src/config/orders.js` | Order submission settings (backend endpoint, off for now). |
-| `src/ui/theme.css` | **Brand theme.** All colours and fonts. Swap in Point's brand here. |
+| `src/config/brands.js` | **Brands.** The app runs as Point Distribution, Apex Laminates or Summit (placeholder look until it has branding). Pick per site with `VITE_BRAND` in `.env` or a hostname list, or preview with `?brand=apex`. |
+| `src/ui/theme-point.css`, `src/ui/theme-apex.css`, `src/ui/theme-summit.css` | **Brand themes.** All colours and fonts for each brand. Logos go in `public/brand/<brand>/`, licensed fonts in `public/fonts/`. |
 | `docs/ORDERS.md` | Order package format and the backend plan. |
 | `docs/PRINT_RULES.md` | The print rules distilled from the reference pages, and what each check does. |
 | `src/analysis/preflight.js` | Runs the checks and recommends a method. Pure JS, no DOM. |
@@ -47,7 +48,7 @@ Proof colours are approximate. A browser can't show CMYK print colour exactly.
 - AI, EPS, PDF and PSD files can't be previewed yet. The app asks for a raster or SVG export.
 - Deck lengths, wheelbases, kicks and the XL, old school and pintail artboards are estimates until the Illustrator templates are traced in. Shapes take an exact `outline` polygon for that.
 - The stocked background colours are a placeholder list.
-- The theme is a neutral placeholder until Point's brand assets are added.
+- Logos and licensed fonts (Gotham; Pricemart Sign, DDC Hardware, Proxima Nova) aren't added yet. Free stand-in fonts are used and the logo spot stays empty.
 - The checks are heuristics. A person should still sign off on each proof.
 
 ## Deploy

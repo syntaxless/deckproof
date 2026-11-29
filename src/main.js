@@ -1,6 +1,7 @@
 import { SHAPES, SHAPE_FAMILIES, CONCAVES, getShape, outlinePolygon } from './config/shapes.js';
 import { PRINT_METHODS, FINISHES, BACKGROUNDS, VENEERS, EXTRAS, TOP_OPTIONS, COLOR_MODES } from './config/preflight-rules.js';
 import { ORDER_CONFIG } from './config/orders.js';
+import { currentBrand } from './config/brands.js';
 import { decodeArtwork, rotateArtwork, guessMime } from './analysis/decode.js';
 import { runPreflight, runTopPrintPreflight, DEFAULT_OPTIONS } from './analysis/preflight.js';
 import { computePlacement } from './analysis/placement.js';
@@ -334,6 +335,7 @@ $('#order-form').addEventListener('submit', async (e) => {
     const s = state.shape;
     const r = state.report;
     const result = await submitOrder({
+      brand: currentBrand().id,
       customer,
       deck: { shapeId: s.id, shapeName: s.name, template: s.template, concave: s.concaveName, plies: s.plyCount, width: s.width, length: s.length, wheelbase: s.wheelbase, dimensionsEstimated: !!s.estimated },
       print: {
@@ -366,8 +368,8 @@ $('#order-form').addEventListener('submit', async (e) => {
     $('#order-done').hidden = false;
     $('#order-done').innerHTML =
       result.mode === 'sent'
-        ? `<h2>Order sent</h2><p>Reference: <b>${esc(result.reference ?? 'pending')}</b>. ${esc(ORDER_CONFIG.contactNote)}</p><div class="dialog-actions"><button class="primary" id="order-close">Done</button></div>`
-        : `<h2>Order package ready</h2><p>Online ordering isn't connected yet, so your order package (<b>${esc(result.fileName)}</b>) has been downloaded. It holds your artwork, proofs, deck and print specs, and the review. Send it to your Point rep.</p><div class="dialog-actions"><button class="primary" id="order-close">Done</button></div>`;
+        ? `<h2>Order sent</h2><p>Reference: <b>${esc(result.reference ?? 'pending')}</b>. ${esc(ORDER_CONFIG.contactNote.replace('{rep}', currentBrand().rep))}</p><div class="dialog-actions"><button class="primary" id="order-close">Done</button></div>`
+        : `<h2>Order package ready</h2><p>Online ordering isn't connected yet, so your order package (<b>${esc(result.fileName)}</b>) has been downloaded. It holds your artwork, proofs, deck and print specs, and the review. Send it to your ${esc(currentBrand().rep)}.</p><div class="dialog-actions"><button class="primary" id="order-close">Done</button></div>`;
     $('#order-close').addEventListener('click', () => dialog.close());
   } catch (err) {
     $('#order-error').hidden = false;
